@@ -3,15 +3,12 @@ import { Search, X } from 'lucide';
 import Icon from '../components/Icon.astro';
 import '../styles/global.css';
 import 'katex/dist/katex.min.css';
-import { getNotes } from '../lib/notes';
-import { normalizeBase, noteUrl } from '../lib/paths';
-import { isSearchableNote } from '../lib/visibility';
+import { normalizeBase } from '../lib/paths';
 import site, { Footer, HeaderItems, Title } from 'virtual:scrap-config';
 interface Props {
   title?: string;
 }
 const { title } = Astro.props;
-const notes = (await getNotes()).filter((note) => isSearchableNote(note, import.meta.env.DEV));
 const base = normalizeBase(import.meta.env.BASE_URL);
 const icon = site.icon?.startsWith('/') ? `${base}${site.icon.slice(1)}` : site.icon;
 const pageTitle = title ? `${title} | ${site.title}` : site.title;
@@ -42,9 +39,8 @@ const imageUrl = new URL(`${base}og-image.png`, Astro.site ?? Astro.url).href;
           <Icon icon={Search} />
           <input id="note-search" name="q" type="search" placeholder={site.search.placeholder} role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-suggestions" autocomplete="off" />
           <button type="reset" aria-label="Clear search"><Icon icon={X} /></button>
-          <ul id="search-suggestions" class="search-suggestions" role="listbox" hidden>
-            {notes.map((note, index) => <li id={`suggestion-${index}`} role="option" aria-selected="false" data-search={`${note.id} ${note.body ?? ''}`}><a href={noteUrl(note.id, base)} tabindex="-1">{note.id}</a></li>)}
-          </ul>
+          <ul id="search-suggestions" class="search-suggestions" role="listbox" data-url={`${base}_astroscrap/search.json`} hidden></ul>
+          <span id="search-status" class="sr-only" role="status"></span>
         </form>
         {HeaderItems.length > 0 && (
           <div class="header-items">
