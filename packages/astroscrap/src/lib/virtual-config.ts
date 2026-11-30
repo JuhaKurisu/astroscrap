@@ -6,7 +6,11 @@ import { resolveProjectPath } from "./paths";
 export const VIRTUAL_CONFIG_ID = "virtual:scrap-config";
 export const RESOLVED_VIRTUAL_CONFIG_ID = `\0${VIRTUAL_CONFIG_ID}`;
 
-export function renderVirtualConfig(options: ResolvedScrapOptions, root: URL): string {
+export function renderVirtualConfig(
+  options: ResolvedScrapOptions,
+  root: URL,
+  hasPublicFavicon = false,
+): string {
   const imports: string[] = [];
 
   const title = options.titleComponent
@@ -45,6 +49,7 @@ export function renderVirtualConfig(options: ResolvedScrapOptions, root: URL): s
   const site = {
     title: options.title,
     icon: options.icon,
+    hasPublicFavicon,
     author: options.author,
     lang: options.lang,
     search: { placeholder: options.search.placeholder },
@@ -54,14 +59,20 @@ export function renderVirtualConfig(options: ResolvedScrapOptions, root: URL): s
   return `${title} ${imports.join(" ")} export const HeaderItems = [${headerItems.join(",")}]; export default ${JSON.stringify(site)}`;
 }
 
-export function createVirtualConfigPlugin(options: ResolvedScrapOptions, root: URL) {
+export function createVirtualConfigPlugin(
+  options: ResolvedScrapOptions,
+  root: URL,
+  hasPublicFavicon = false,
+) {
   return {
     name: "scrap-config",
     resolveId(source: string) {
       return source === VIRTUAL_CONFIG_ID ? RESOLVED_VIRTUAL_CONFIG_ID : undefined;
     },
     load(source: string) {
-      return source === RESOLVED_VIRTUAL_CONFIG_ID ? renderVirtualConfig(options, root) : undefined;
+      return source === RESOLVED_VIRTUAL_CONFIG_ID
+        ? renderVirtualConfig(options, root, hasPublicFavicon)
+        : undefined;
     },
   };
 }

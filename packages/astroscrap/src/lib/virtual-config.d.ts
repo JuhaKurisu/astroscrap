@@ -15,6 +15,7 @@ declare module "virtual:scrap-config" {
   const site: {
     title: string;
     icon?: string;
+    hasPublicFavicon: boolean;
     author: string;
     lang: string;
     search: { placeholder: string };

@@ -1,6 +1,7 @@
 // oxlint-disable-next-line typescript/triple-slash-reference -- loads the virtual module declaration for consumers.
 /// <reference path="./lib/virtual-config.d.ts" />
 
+import { existsSync } from "node:fs";
 import type { AstroIntegration } from "astro";
 import { markdownConfig } from "./lib/markdown";
 import { noteSlug, noteUrl } from "./lib/paths";
@@ -32,7 +33,11 @@ export default function scrap(options: ScrapOptions = {}): AstroIntegration {
           prefetch: config.prefetch ?? true,
           vite: {
             plugins: [
-              createVirtualConfigPlugin(settings, config.root),
+              createVirtualConfigPlugin(
+                settings,
+                config.root,
+                existsSync(new URL("favicon.svg", config.publicDir)),
+              ),
               {
                 name: "astroscrap:katex-font-display",
                 enforce: "pre",

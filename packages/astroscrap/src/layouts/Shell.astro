@@ -1,5 +1,7 @@
 ---
 import { Search, X } from 'lucide';
+import defaultFavicon from '../../assets/favicon.svg?url';
+import defaultIcon from '../../assets/icon.svg?url';
 import Icon from '../components/Icon.astro';
 import '../styles/global.css';
 import 'katex/dist/katex.min.css';
@@ -10,7 +12,7 @@ interface Props {
 }
 const { title } = Astro.props;
 const base = normalizeBase(import.meta.env.BASE_URL);
-const icon = site.icon?.startsWith('/') ? `${base}${site.icon.slice(1)}` : site.icon;
+const icon = site.icon?.startsWith('/') ? `${base}${site.icon.slice(1)}` : site.icon ?? defaultIcon;
 const pageTitle = title ? `${title} | ${site.title}` : site.title;
 const pageUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
 const imageUrl = new URL(`${base}og-image.png`, Astro.site ?? Astro.url).href;
@@ -19,7 +21,7 @@ const imageUrl = new URL(`${base}og-image.png`, Astro.site ?? Astro.url).href;
 <html lang={site.lang}>
   <head>
     <meta charset="utf-8" />
-    <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+    <link rel="icon" type="image/svg+xml" href={site.hasPublicFavicon ? `${base}favicon.svg` : defaultFavicon} />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta property="og:type" content="website" />
