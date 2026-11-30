@@ -7,7 +7,15 @@ export default defineConfig({
     outDir: "dist/lib",
     copy: [
       { from: ["../../LICENSE", "../../README.md", "../../THIRD_PARTY_NOTICES.md"], to: "." },
-      { from: ["../../assets/hero.png", "../../assets/screenshot.png"], to: "assets" },
+      {
+        from: [
+          "../../assets/hero.png",
+          "../../assets/screenshot.png",
+          "../../assets/favicon.svg",
+          "../../assets/icon.svg",
+        ],
+        to: "assets",
+      },
     ],
   },
 });

@@ -17,6 +17,7 @@ test("accepts an Astro base path", () => {
       config: {
         base: "/astroscrap",
         root: new URL("file:///project/"),
+        publicDir: new URL("file:///project/public/"),
         markdown: { processor: unified() },
       },
       updateConfig: vi.fn(),
@@ -36,6 +37,7 @@ test("provides English defaults and a configurable search placeholder", () => {
       {},
       {
         title: "Astroscrap",
+        hasPublicFavicon: false,
         author: "",
         lang: "en",
         search: { placeholder: "Search notes..." },
@@ -46,6 +48,7 @@ test("provides English defaults and a configurable search placeholder", () => {
       { title: "My Notes", lang: "ja", search: { placeholder: "Find a note" } },
       {
         title: "My Notes",
+        hasPublicFavicon: false,
         author: "",
         lang: "ja",
         search: { placeholder: "Find a note" },
@@ -57,7 +60,12 @@ test("provides English defaults and a configurable search placeholder", () => {
     const updateConfig = vi.fn();
     const setup = integration.hooks["astro:config:setup"]!;
     setup({
-      config: { base: "/", root: new URL("file:///project/"), markdown: { processor: unified() } },
+      config: {
+        base: "/",
+        root: new URL("file:///project/"),
+        publicDir: new URL("file:///project/public/"),
+        markdown: { processor: unified() },
+      },
       updateConfig,
       injectRoute: vi.fn(),
     } as unknown as Parameters<typeof setup>[0]);
@@ -74,7 +82,12 @@ test("supports stylesheet and footer customization", () => {
     const updateConfig = vi.fn();
     const setup = integration.hooks["astro:config:setup"]!;
     setup({
-      config: { base: "/", root: new URL("file:///project/"), markdown: { processor: unified() } },
+      config: {
+        base: "/",
+        root: new URL("file:///project/"),
+        publicDir: new URL("file:///project/public/"),
+        markdown: { processor: unified() },
+      },
       updateConfig,
       injectRoute: vi.fn(),
     } as unknown as Parameters<typeof setup>[0]);
@@ -95,7 +108,12 @@ test("resolves a custom title component from the Astro project root", () => {
   const updateConfig = vi.fn();
   const setup = integration.hooks["astro:config:setup"]!;
   setup({
-    config: { base: "/", root: new URL("file:///project/"), markdown: { processor: unified() } },
+    config: {
+      base: "/",
+      root: new URL("file:///project/"),
+      publicDir: new URL("file:///project/public/"),
+      markdown: { processor: unified() },
+    },
     updateConfig,
     injectRoute: vi.fn(),
   } as unknown as Parameters<typeof setup>[0]);
@@ -119,7 +137,12 @@ test("supports Lucide links, text, and custom components in header order", () =>
   const updateConfig = vi.fn();
   const setup = integration.hooks["astro:config:setup"]!;
   setup({
-    config: { base: "/", root: new URL("file:///project/"), markdown: { processor: unified() } },
+    config: {
+      base: "/",
+      root: new URL("file:///project/"),
+      publicDir: new URL("file:///project/public/"),
+      markdown: { processor: unified() },
+    },
     updateConfig,
     injectRoute: vi.fn(),
   } as unknown as Parameters<typeof setup>[0]);

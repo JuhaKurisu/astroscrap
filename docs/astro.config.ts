@@ -10,7 +10,6 @@ export default defineConfig({
   integrations: [
     astroscrap({
       title: "Astroscrap",
-      icon: "/images/icon.svg",
       author: "nuskey8",
       lang: "en",
       search: { placeholder: "Search documentation..." },
