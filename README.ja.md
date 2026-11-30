@@ -77,7 +77,7 @@ devサーバーの起動やビルドは通常通り`npm run dev`や`npm run buil
 
 ## ドキュメント
 
-詳細については、Astroscrapで作成された[ドキュメントサイト](https://nuskey8.github.io/astroscrap)を参照してください。
+詳細については、Astroscrapで作成された[ドキュメントサイト](https://astroscrap.nuskey8.workers.dev)を参照してください。
 
 ## ライセンス
 

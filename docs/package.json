@@ -13,6 +13,7 @@
     "astroscrap": "workspace:*"
   },
   "devDependencies": {
+    "cf": "1.0.0-rc.6",
     "vite-plus": "1.6.0"
   },
   "engines": {

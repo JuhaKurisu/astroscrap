@@ -2,7 +2,7 @@ import { defineConfig } from "astro/config";
 import astroscrap from "astroscrap";
 
 const base = process.env.DOCS_BASE || "/";
-const site = process.env.DOCS_SITE || "https://nuskey8.github.io";
+const site = process.env.DOCS_SITE || "https://astroscrap.nuskey8.workers.dev";
 
 export default defineConfig({
   site,

@@ -77,7 +77,7 @@ You can start the development server or build the project as usual using `npm ru
 
 ## Documentation
 
-For more details, please refer to the [documentation site](https://nuskey8.github.io/astroscrap) created with Astroscrap.
+For more details, please refer to the [documentation site](https://astroscrap.nuskey8.workers.dev) created with Astroscrap.
 
 ## License
 

@@ -9,3 +9,5 @@ dist/
 /packages/astroscrap/THIRD_PARTY_NOTICES.md
 /packages/astroscrap/assets/
 /packages/cosense-parser/LICENSE
+
+.cloudflare/
