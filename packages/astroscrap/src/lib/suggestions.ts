@@ -1,7 +1,9 @@
 const input = document.querySelector<HTMLInputElement>("#note-search")!;
 const form = input.form!;
 const list = document.querySelector<HTMLElement>("#search-suggestions")!;
-const options = [...list.querySelectorAll<HTMLElement>('[role="option"]')];
+const searchStatus = document.querySelector<HTMLElement>("#search-status")!;
+let options: HTMLElement[] = [];
+let loading: Promise<void> | undefined;
 const normalize = (text: string) => text.normalize("NFKC").toLowerCase();
 let matches: HTMLElement[] = [];
 let active = -1;
@@ -38,7 +40,36 @@ function update() {
 }
 
 input.addEventListener("input", update);
-input.addEventListener("focus", update);
+input.addEventListener("focus", () => {
+  loading ??= fetch(list.dataset.url!)
+    .then((response) => {
+      if (!response.ok) throw new Error("Search index unavailable");
+      return response.json() as Promise<{ id: string; href: string; search: string }[]>;
+    })
+    .then((notes) => {
+      options = notes.map((note, index) => {
+        const option = document.createElement("li");
+        option.id = `suggestion-${index}`;
+        option.setAttribute("role", "option");
+        option.setAttribute("aria-selected", "false");
+        option.dataset.search = note.search;
+        const link = document.createElement("a");
+        link.href = note.href;
+        link.tabIndex = -1;
+        link.textContent = note.id;
+        option.append(link);
+        return option;
+      });
+      list.replaceChildren(...options);
+      searchStatus.textContent = "";
+      if (document.activeElement === input) update();
+    })
+    .catch(() => {
+      loading = undefined;
+      searchStatus.textContent = "Search could not be loaded. Focus the search field to try again.";
+    });
+  update();
+});
 input.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
     close();
