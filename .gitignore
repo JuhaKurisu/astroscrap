@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.astro/
+.vite/
+.DS_Store
+
+/packages/astroscrap/LICENSE
+/packages/astroscrap/README.md
+/packages/astroscrap/THIRD_PARTY_NOTICES.md
+/packages/astroscrap/assets/
+/packages/cosense-parser/LICENSE

@@ -1,0 +1,22 @@
+{
+  "name": "astroscrap-workspace",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "docs"
+  ],
+  "type": "module",
+  "scripts": {
+    "build": "vp run astroscrap#build",
+    "dev": "vp run astroscrap-docs#dev",
+    "build:docs": "vp run astroscrap-docs#build",
+    "typecheck": "vp run astroscrap-docs#check"
+  },
+  "devDependencies": {
+    "vite-plus": "1.6.0"
+  },
+  "overrides": {
+    "vite": "npm:@voidzero-dev/vite-plus-core@1.6.0"
+  },
+  "packageManager": "bun@1.4.5"
+}

@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - uses: voidzero-dev/setup-vp@v1.21.2
+        with:
+          run-install: false
+      - run: bun install --frozen-lockfile
+      - run: vp check
+      - run: vp run typecheck
+      - run: vp run build:docs
+        env:
+          DOCS_BASE: /astroscrap/
+      - run: vp test
+        env:
+          DOCS_BASE: /astroscrap/

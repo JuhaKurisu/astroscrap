@@ -1,0 +1,230 @@
+---
+import { render } from 'astro:content';
+import { Link, Unlink, EyeOff, LockKeyhole } from 'lucide';
+import Icon from '../components/Icon.astro';
+import NoteCard from '../components/NoteCard.astro';
+import Shell from '../layouts/Shell.astro';
+import { normalizeBase, noteSlug, noteUrl } from '../lib/paths';
+import { buildRelatedNoteProps } from '../lib/note-page';
+import { getNotes } from '../lib/notes';
+import { buildRelatedNotes } from '../lib/related';
+import { isPublicNote, isPublishedNote } from '../lib/visibility';
+import NoteGrid from '../components/NoteGrid.astro';
+
+const base = normalizeBase(import.meta.env.BASE_URL);
+
+export async function getStaticPaths() {
+  const base = normalizeBase(import.meta.env.BASE_URL);
+  const allNotes = await getNotes();
+  const notes = allNotes.filter((note) => import.meta.env.DEV || isPublishedNote(note));
+  const hiddenIds = new Set(allNotes.filter((note) => !isPublicNote(note)).map((note) => note.id));
+  const reserved = notes.find((note) => note.id.toLowerCase() === '404');
+  if (reserved) throw new Error(`Scrap filename "${reserved.id}" conflicts with a reserved URL.`);
+
+  const entries = await Promise.all(notes.map(async (note) => {
+    const rendered = await render(note);
+    const targets = (rendered.remarkPluginFrontmatter.noteTargets ?? []) as string[];
+    return { note, rendered, targets: targets.filter((id) => !hiddenIds.has(id)) };
+  }));
+  const notesById = new Map(notes.map((note) => [note.id, note]));
+  const targets = new Set(entries.flatMap(({ targets }) => targets));
+  const missing = [...targets].filter((id) => !notesById.has(id));
+  const slugs = new Map<string, string>();
+  for (const id of [...allNotes.map((note) => note.id), ...missing]) {
+    const slug = noteSlug(id).toLowerCase();
+    const previous = slugs.get(slug);
+    if (previous && previous !== id) throw new Error(`Scrap filenames "${previous}" and "${id}" have the same URL.`);
+    slugs.set(slug, id);
+  }
+  const graph = buildRelatedNotes([
+    ...entries
+      .filter(({ note }) => !hiddenIds.has(note.id))
+      .map(({ note, targets }) => ({ id: note.id, targets })),
+    ...missing.map((id) => ({ id, targets: [] })),
+  ]);
+
+  return [
+    ...entries.map(({ note, rendered }) => ({
+      params: { id: noteSlug(note.id) },
+      props: {
+        note,
+        Content: rendered.Content,
+        ...buildRelatedNoteProps(graph, notesById, note.id, base),
+      },
+    })),
+    ...missing.map((id) => ({
+      params: { id: noteSlug(id) },
+      props: {
+        note: undefined,
+        missingTitle: id,
+        Content: undefined,
+        ...buildRelatedNoteProps(graph, notesById, id, base),
+        indirectGroups: [],
+      },
+    })),
+  ];
+}
+
+const { note, missingTitle, Content, directNotes, missingNotes, indirectGroups } = Astro.props;
+const title = note?.id ?? missingTitle;
+const visibility = note?.data.visibility;
+const visibilityNotice = visibility === 'unlisted'
+  ? { icon: EyeOff, title: 'Unlisted', description: 'This note is hidden from the index, search, and related notes. Anyone with its URL can view it.' }
+  : visibility === 'private'
+    ? { icon: LockKeyhole, title: 'Private', description: 'This note is only available on the development server and will not be included in the built site.' }
+    : undefined;
+---
+<Shell {title}>
+  <div class="note-page">
+    {visibilityNotice && <div class="visibility-alert"><div class="visibility-title"><Icon icon={visibilityNotice.icon} /><strong>{visibilityNotice.title}</strong></div><p>{visibilityNotice.description}</p></div>}
+    <article class:list={["article", { "article-missing": !note }]}>
+      <header class="article-head">
+        <h1>{title}</h1>
+      </header>
+      {Content && <div class="prose"><Content /></div>}
+    </article>
+    {(directNotes.length > 0 || missingNotes.length > 0 || indirectGroups.length > 0) && (
+      <section class="related" aria-label="Related notes">
+        {directNotes.length > 0 && (
+          <div class="related-group">
+            <NoteGrid related aria-label="Directly linked notes">
+              <li class="related-label related-label-direct"><span class="related-label-content"><Icon icon={Link} /><span>Links</span></span></li>
+              {directNotes.map((entry) => <NoteCard note={entry} distance={1} />)}
+            </NoteGrid>
+          </div>
+        )}
+        {missingNotes.length > 0 && (
+          <div class="related-group">
+            <NoteGrid related aria-label="Missing notes">
+              <li class="related-label related-label-missing"><span class="related-label-content"><Icon icon={Unlink} /><span>Missing</span></span></li>
+              {missingNotes.map((id) => <li class="missing-card"><a href={noteUrl(id, base)}><h3>{id}</h3></a></li>)}
+            </NoteGrid>
+          </div>
+        )}
+        {indirectGroups.map(({ title: via, href, missing, notes }) => (
+          <div class="related-group">
+            <NoteGrid related aria-label={`Notes related through ${via}`}>
+              <li class="related-label related-label-indirect"><a class:list={["related-label-content", { "missing-link": missing }]} href={href}><Icon icon={missing ? Unlink : Link} /><span>{via}</span></a></li>
+              {notes.map((entry) => <NoteCard note={entry} distance={2} />)}
+            </NoteGrid>
+          </div>
+        ))}
+      </section>
+    )}
+  </div>
+</Shell>
+
+<style>
+  .note-page { max-width: 960px; margin: var(--astroscrap-spacing-lg) auto 0; }
+  .article { padding: 48px; border: 1px solid var(--astroscrap-color-border); border-radius: var(--astroscrap-border-radius); }
+  .article-missing { border: 2px dashed var(--astroscrap-color-border); color: var(--astroscrap-color-text-muted); }
+  .article-head { margin-bottom: var(--astroscrap-spacing-lg); overflow-wrap: anywhere; }
+  .article-head h1 { margin: 0; font-size: var(--astroscrap-font-size-title); line-height: 1.3; letter-spacing: -.035em; }
+  .visibility-alert { margin-bottom: var(--astroscrap-spacing-md); padding: var(--astroscrap-spacing-md); border-radius: var(--astroscrap-border-radius); background: var(--astroscrap-color-alert-note-background); }
+  .visibility-title { display: flex; align-items: center; gap: var(--astroscrap-spacing-sm); color: var(--astroscrap-color-alert-note); }
+  .visibility-alert p { margin: var(--astroscrap-spacing-sm) 0 0; }
+  .article-missing .article-head { margin-bottom: 0; }
+  .related { margin-top: var(--astroscrap-spacing-xl); }
+  .related-group + .related-group { margin-top: var(--astroscrap-spacing-lg); }
+  .related-label { position: relative; min-width: 0; aspect-ratio: 1; padding: 0; border-radius: var(--astroscrap-border-radius); background: var(--astroscrap-color-surface); color: var(--astroscrap-color-text); font-size: var(--astroscrap-font-size-sm); font-weight: 400; }
+  .related-label-content { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 16px; color: inherit; font-size: var(--astroscrap-font-size-base); text-align: center; text-decoration: none; overflow-wrap: anywhere; }
+  .related-label-content :global(.icon) { width: 24px; height: 24px; stroke-width: 1.25; }
+  .related-label-content.missing-link { color: var(--astroscrap-color-link-missing); }
+  .related-label-direct { background: var(--astroscrap-color-related-link-background); color: var(--astroscrap-color-alert-note); }
+  .related-label-missing { background: var(--astroscrap-color-related-missing-background); color: var(--astroscrap-color-alert-caution); }
+  .related-label-indirect { border: 1px solid var(--astroscrap-color-border); background: transparent; }
+  .missing-card { position: relative; aspect-ratio: 1; min-width: 0; }
+  .missing-card > a { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; padding: 18px; border: 2px dashed var(--astroscrap-color-border); border-radius: var(--astroscrap-border-radius); color: var(--astroscrap-color-text-muted); text-decoration: none; overflow-wrap: anywhere; }
+  .missing-card h3 { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; margin: 0; font-size: var(--astroscrap-font-size-base); line-height: 1.6; font-weight: 700; -webkit-line-clamp: 2; }
+  @media (max-width: 640px) {
+    .article { padding: var(--astroscrap-spacing-xl); }
+    .missing-card > a { padding: 15px; }
+  }
+</style>
+
+<style>
+  .prose { font-size: var(--astroscrap-font-size-base); line-height: 1.9; overflow-wrap: anywhere; }
+  .prose :global(a) { color: var(--astroscrap-color-link); text-underline-offset: .2em; }
+  .prose :global(a.missing-link) { color: var(--astroscrap-color-link-missing); }
+  .prose :global(a:hover) { text-decoration-thickness: 2px; }
+  .prose > :global(:first-child) { margin-top: 0; }
+  .prose > :global(:last-child) { margin-bottom: 0; }
+  .prose :global(p), .prose :global(ul), .prose :global(ol) { margin-block: var(--astroscrap-spacing-md); }
+  .prose :global(p.cosense-text) { margin-block: 0; }
+  .prose :global(:is(ul, ol)) { padding-left: 1.5em; }
+  .prose :global(li + li) { margin-top: .25em; }
+  .prose :global(li > p:first-child) { margin-top: 0; }
+  .prose :global(li > p:has(+ :is(ul, ol))) { margin-bottom: 0; }
+  .prose :global(li > p:last-child) { margin-bottom: 0; }
+  .prose :global(li > :is(ul, ol)) { margin-block: .25em 0; }
+  .prose :global(.cosense-list > li) { margin-top: .1em; line-height: 1.75; }
+  .prose :global(li > .cosense-list) { margin-top: .1em; }
+  .prose :global(.cosense-text:has(+ .cosense-list)) { margin-bottom: .1em; }
+  .prose :global(.cosense-text + .cosense-list) { margin-top: .1em; }
+  .prose :global(h2), .prose :global(h3), .prose :global(h4) { margin: var(--astroscrap-spacing-xl) 0 var(--astroscrap-spacing-sm); line-height: 1.5; letter-spacing: -.02em; }
+  .prose :global(h2) { padding-bottom: var(--astroscrap-spacing-sm); border-bottom: 1px solid var(--astroscrap-color-border); font-size: var(--astroscrap-font-size-heading); }
+  .prose :global(h3) { font-size: var(--astroscrap-font-size-lg); }
+  .prose :global(:is(pre, code)) { font-family: var(--astroscrap-font-family-mono); }
+  .prose :global(pre), .prose :global(:not(pre) > code) { font-size: .92em; }
+  .prose :global(pre code) { font-size: inherit; }
+  .prose :global(pre) { overflow: auto; padding: 18px 20px; border-radius: var(--astroscrap-border-radius); background: var(--astroscrap-color-surface) !important; line-height: 1.6; }
+  .prose :global(.cosense-text) { white-space: break-spaces; }
+  .prose :global(.cosense-block) { margin: var(--astroscrap-spacing-md) 0; }
+  .prose :global(.cosense-block figcaption) { font-size: var(--astroscrap-font-size-sm); overflow-wrap: anywhere; }
+  .prose :global(.cosense-block-name) { display: inline-flex; align-items: center; gap: 4px; padding: 1px 6px; border-radius: var(--astroscrap-border-radius-sm); background: var(--astroscrap-color-related-link-background); color: var(--astroscrap-color-alert-note); text-decoration: underline; text-underline-offset: .2em; }
+  .prose :global(.cosense-copy) { display: inline-flex; align-items: center; padding: 2px; border: 0; border-radius: var(--astroscrap-border-radius-sm); background: transparent; color: inherit; cursor: pointer; }
+  .prose :global(.cosense-copy .cosense-check), .prose :global(.cosense-copy[data-copied] svg:first-child) { display: none; }
+  .prose :global(.cosense-copy[data-copied] .cosense-check) { display: block; }
+  .prose :global(.cosense-download) { border: 0; font: inherit; cursor: pointer; }
+  .prose :global(.cosense-code figcaption) { font-family: var(--astroscrap-font-family-mono); }
+  .prose :global(.cosense-block :is(pre, table)) { margin-block: var(--astroscrap-spacing-sm) 0; }
+  .prose :global(:not(pre) > code) { padding: .15em .35em; background: var(--astroscrap-color-surface); border-radius: var(--astroscrap-border-radius-sm); }
+  .prose :global(img) { max-width: 100%; height: auto; border: 1px solid var(--astroscrap-color-border); border-radius: var(--astroscrap-border-radius); }
+  .prose :global(img.cosense-image-full) { width: 100%; }
+  .prose :global(blockquote:not(.markdown-alert, .twitter-tweet)) { margin: var(--astroscrap-spacing-md) 0; padding: var(--astroscrap-spacing-md); border-radius: var(--astroscrap-border-radius); background: var(--astroscrap-color-surface); color: var(--astroscrap-color-text); }
+  .prose :global(blockquote:not(.markdown-alert, .twitter-tweet) > :first-child) { margin-top: 0; }
+  .prose :global(blockquote:not(.markdown-alert, .twitter-tweet) > :last-child) { margin-bottom: 0; }
+  .prose :global(table) { display: block; width: fit-content; max-width: 100%; margin-top: var(--astroscrap-spacing-lg); overflow-x: auto; border: 1px solid var(--astroscrap-color-border); border-radius: var(--astroscrap-border-radius); border-spacing: 0; font-size: inherit; }
+  .prose :global(.cosense-table table) { background: var(--astroscrap-color-background); }
+  .prose :global(:is(th, td)) { padding: 8px 14px; border-right: 1px solid var(--astroscrap-color-border); border-bottom: 1px solid var(--astroscrap-color-border); }
+  .prose :global(tr > :last-child) { border-right: 0; }
+  .prose :global(tbody tr:last-child > *) { border-bottom: 0; }
+  .prose :global(th) { background: var(--astroscrap-color-surface); }
+  .prose :global(.task-list-item) { position: relative; list-style: none; }
+  .prose :global(input[type="checkbox"]) { appearance: none; position: absolute; top: .45em; left: -1.5em; width: 1em; height: 1em; margin: 0; border: 1px solid var(--astroscrap-color-text-muted); border-radius: var(--astroscrap-border-radius-sm); vertical-align: -.1em; }
+  .prose :global(input[type="checkbox"]:checked) { background: var(--astroscrap-color-text-muted); border-color: var(--astroscrap-color-text-muted); }
+  .prose :global(input[type="checkbox"]:checked::after) { content: ""; display: block; width: .3em; height: .55em; margin: .08em auto; border: solid var(--astroscrap-color-background); border-width: 0 1px 1px 0; transform: rotate(45deg); }
+  .prose :global(hr) { border: 0; height: 1px; background: var(--astroscrap-color-border); margin-block: var(--astroscrap-spacing-lg); }
+  .prose :global(.footnotes) { margin-top: var(--astroscrap-spacing-xl); padding-top: var(--astroscrap-spacing-md); border-top: 1px solid var(--astroscrap-color-border); font-size: var(--astroscrap-font-size-sm); }
+  .prose :global(.footnotes ol) { margin: 0; padding-left: 1.5em; }
+  .prose :global(.footnotes li) { margin-block: var(--astroscrap-spacing-sm); }
+  .prose :global(.footnotes li p) { margin: 0; }
+  .prose :global(details) { padding: var(--astroscrap-spacing-md); border-radius: var(--astroscrap-border-radius); background: var(--astroscrap-color-surface); }
+  .prose :global(summary) { cursor: pointer; font-weight: 650; }
+  .prose :global(details > :first-child) { margin-top: 0; }
+  .prose :global(details > summary + *) { margin-top: var(--astroscrap-spacing-sm); }
+  .prose :global(details > :last-child) { margin-bottom: 0; }
+  .prose :global(.markdown-alert) { margin: var(--astroscrap-spacing-md) 0; padding: var(--astroscrap-spacing-md); border-radius: var(--astroscrap-border-radius); background: var(--astroscrap-color-alert-note-background); }
+  .prose :global(.markdown-alert-title) { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; color: var(--astroscrap-color-alert-note); font-weight: 700; }
+  .prose :global(.markdown-alert-icon) { width: 1.1em; height: 1.1em; flex: none; }
+  .prose :global(.markdown-alert-title + *) { margin-top: var(--astroscrap-spacing-sm); }
+  .prose :global(.markdown-alert > :last-child) { margin-bottom: 0; }
+  .prose :global(.markdown-alert-tip) { background: var(--astroscrap-color-alert-tip-background); }
+  .prose :global(.markdown-alert-important) { background: var(--astroscrap-color-alert-important-background); }
+  .prose :global(.markdown-alert-warning) { background: var(--astroscrap-color-alert-warning-background); }
+  .prose :global(.markdown-alert-caution) { background: var(--astroscrap-color-alert-caution-background); }
+  .prose :global(.markdown-alert-tip .markdown-alert-title) { color: var(--astroscrap-color-alert-tip); }
+  .prose :global(.markdown-alert-important .markdown-alert-title) { color: var(--astroscrap-color-alert-important); }
+  .prose :global(.markdown-alert-warning .markdown-alert-title) { color: var(--astroscrap-color-alert-warning); }
+  .prose :global(.markdown-alert-caution .markdown-alert-title) { color: var(--astroscrap-color-alert-caution); }
+  .prose :global(a.link-card) { display: flex; flex-direction: column; gap: 4px; margin-block: var(--astroscrap-spacing-md); padding: var(--astroscrap-spacing-md); border: 1px solid var(--astroscrap-color-border); border-radius: var(--astroscrap-border-radius); color: var(--astroscrap-color-text); text-decoration: none; overflow-wrap: anywhere; }
+  .prose :global(a.link-card:has(.card-content)) { flex-direction: row; align-items: center; }
+  .prose :global(.card-content) { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 4px; }
+  .prose :global(.card-title), .prose :global(.card-kind), .prose :global(.card-meta) { display: flex; align-items: center; gap: var(--astroscrap-spacing-sm); }
+  .prose :global(.card-kind), .prose :global(.card-meta) { color: var(--astroscrap-color-text-muted); font-size: var(--astroscrap-font-size-sm); }
+  .prose :global(.card-icon) { width: 16px; height: 16px; flex: none; object-fit: contain; }
+  .prose :global(.card-description) { white-space: pre-wrap; }
+  .prose :global(.card-description:empty) { display: none; }
+  .prose :global(.video-card) { margin-block: var(--astroscrap-spacing-md); overflow: hidden; border-radius: var(--astroscrap-border-radius); aspect-ratio: 16 / 9; background: var(--astroscrap-color-surface); }
+  .prose :global(.video-card iframe) { display: block; width: 100%; height: 100%; border: 0; }
+</style>

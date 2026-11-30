@@ -1,0 +1,21 @@
+---
+import Shell from '../layouts/Shell.astro';
+import NoteCard from '../components/NoteCard.astro';
+import { getNotes } from '../lib/notes';
+import { isPinnedNote, isPublicNote } from '../lib/visibility';
+import NoteGrid from '../components/NoteGrid.astro';
+
+const notes = (await getNotes())
+  .filter((note) => import.meta.env.DEV || isPublicNote(note))
+  .sort((a, b) => Number(isPinnedNote(b)) - Number(isPinnedNote(a)));
+---
+<Shell>
+  <section id="notes" class="library" aria-labelledby="notes-title">
+    <h1 id="notes-title" class="sr-only">Notes</h1>
+    <NoteGrid>{notes.map((note) => <NoteCard note={note} index />)}</NoteGrid>
+  </section>
+</Shell>
+
+<style>
+  .library { padding-top: var(--astroscrap-spacing-lg); }
+</style>

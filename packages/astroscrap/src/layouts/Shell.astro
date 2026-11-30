@@ -1,0 +1,150 @@
+---
+import { Search, X } from 'lucide';
+import Icon from '../components/Icon.astro';
+import '../styles/global.css';
+import 'katex/dist/katex.min.css';
+import { getNotes } from '../lib/notes';
+import { normalizeBase, noteUrl } from '../lib/paths';
+import { isSearchableNote } from '../lib/visibility';
+import site, { Footer, HeaderItems, Title } from 'virtual:scrap-config';
+interface Props {
+  title?: string;
+}
+const { title } = Astro.props;
+const notes = (await getNotes()).filter((note) => isSearchableNote(note, import.meta.env.DEV));
+const base = normalizeBase(import.meta.env.BASE_URL);
+const icon = site.icon?.startsWith('/') ? `${base}${site.icon.slice(1)}` : site.icon;
+---
+<!doctype html>
+<html lang={site.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title ? `${title} | ${site.title}` : site.title}</title>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href={base} aria-label={site.title}>{icon && <img src={icon} alt="" />} {Title ? <Title /> : <strong>{site.title}</strong>}</a>
+        <form class="search header-search" action={base} role="search" aria-label="Search notes">
+          <label for="note-search" class="sr-only">Search notes</label>
+          <Icon icon={Search} />
+          <input id="note-search" name="q" type="search" placeholder={site.search.placeholder} role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-suggestions" autocomplete="off" />
+          <button type="reset" aria-label="Clear search"><Icon icon={X} /></button>
+          <ul id="search-suggestions" class="search-suggestions" role="listbox" hidden>
+            {notes.map((note, index) => <li id={`suggestion-${index}`} role="option" aria-selected="false" data-search={`${note.id} ${note.body ?? ''}`}><a href={noteUrl(note.id, base)} tabindex="-1">{note.id}</a></li>)}
+          </ul>
+        </form>
+        {HeaderItems.length > 0 && (
+          <div class="header-items">
+            {HeaderItems.map((item) => {
+              if ('component' in item) {
+                const Component = item.component;
+                return <Component />;
+              }
+              if ('icon' in item) {
+                return <a class="header-icon" href={item.url} aria-label={item.label} title={item.label}><Icon icon={item.icon} /></a>;
+              }
+              if ('brand' in item) {
+                return <a class="header-icon" href={item.url} aria-label={item.label} title={item.label}><svg class="brand-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d={item.brand} /></svg></a>;
+              }
+              return item.url ? <a class="header-text" href={item.url}>{item.text}</a> : <span class="header-text">{item.text}</span>;
+            })}
+          </div>
+        )}
+      </div>
+    </header>
+    <main class="wrap" id="main"><slot /></main>
+    <script>
+      document.querySelectorAll<HTMLFormElement>('.search').forEach((form) => {
+        const input = form.querySelector<HTMLInputElement>('input')!;
+        const reset = form.querySelector<HTMLButtonElement>('button[type="reset"]')!;
+        const update = () => { reset.hidden = !input.value; };
+        input.addEventListener('input', update);
+        window.addEventListener('pageshow', update);
+        form.addEventListener('reset', () => {
+          input.value = '';
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+          input.focus();
+        });
+        update();
+      });
+    </script>
+    <script src="../lib/suggestions.ts"></script>
+    <script src="../lib/cards-client.ts"></script>
+    <script>
+      import { toCsv } from '../lib/csv';
+
+      document.querySelectorAll<HTMLButtonElement>('.cosense-copy').forEach((button) => {
+        let reset: ReturnType<typeof setTimeout>;
+        button.addEventListener('click', async () => {
+          const figure = button.closest('figure');
+          const code = figure?.querySelector('pre code')?.textContent;
+          const status = figure?.querySelector('.cosense-copy-status');
+          if (code === undefined || !status) return;
+          try {
+            await navigator.clipboard.writeText(code);
+            status.textContent = 'Code copied.';
+            button.dataset.copied = '';
+            clearTimeout(reset);
+            reset = setTimeout(() => { delete button.dataset.copied; }, 2000);
+          } catch {
+            delete button.dataset.copied;
+            status.textContent = 'Could not copy code.';
+          }
+        });
+      });
+      document.querySelectorAll<HTMLButtonElement>('.cosense-download').forEach((button) => {
+        button.addEventListener('click', () => {
+          const rows = [...(button.closest('figure')?.querySelectorAll('tr') ?? [])]
+            .map((row) => [...row.querySelectorAll('td')].map((cell) => cell.innerText));
+          const url = URL.createObjectURL(new Blob(['\ufeff', toCsv(rows)], { type: 'text/csv;charset=utf-8' }));
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = `${button.dataset.name?.replace(/\.csv$/i, '') || 'table'}.csv`;
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        });
+      });
+    </script>
+    {site.footer !== false && <footer class="footer"><div>{Footer ? <Footer /> : site.footer !== null ? site.footer : <>Built with <a href="https://github.com/nuskey8/astroscrap">Astroscrap</a></>}</div></footer>}
+  </body>
+</html>
+<style>
+  .wrap, .header-inner, .footer > div { width: min(1184px, calc(100% - 48px)); margin-inline: auto; }
+  main.wrap { flex: 1 0 auto; }
+  .skip:not(:focus) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .skip:focus { position: fixed; z-index: 3; top: 8px; left: 8px; padding: 8px 14px; background: var(--astroscrap-color-background); }
+  .header-inner { min-height: 68px; display: grid; grid-template-columns: minmax(max-content, 1fr) minmax(0, 460px) minmax(0, 1fr); align-items: center; gap: 20px; }
+  .brand { display: inline-flex; align-items: center; gap: 8px; font-size: calc(var(--astroscrap-font-size-base) * 1.125); text-decoration: none; }
+  .brand img { width: 28px; height: 28px; object-fit: contain; }
+  .brand strong { font-weight: 750; letter-spacing: -.035em; }
+  .header-items { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--astroscrap-spacing-sm); min-width: 0; }
+  .header-icon { display: grid; place-items: center; width: 36px; height: 36px; flex: none; text-decoration: none; }
+  .header-icon :global(.icon) { width: 24px; height: 24px; }
+  .brand-icon { width: 24px; height: 24px; }
+  .header-text { font-size: var(--astroscrap-font-size-sm); overflow-wrap: anywhere; text-decoration: none; }
+  .search { position: relative; display: flex; align-items: center; min-width: 0; border-bottom: 1px solid var(--astroscrap-color-border); }
+  .search:focus-within { border-color: var(--astroscrap-color-text-muted); }
+  .search input { flex: 1; width: 0; min-width: 0; padding: 7px 0; border: 0; outline: 0; background: transparent; font-size: var(--astroscrap-font-size-sm); }
+  .search > :global(.icon) { color: var(--astroscrap-color-text-muted); margin-right: var(--astroscrap-spacing-sm); }
+  .search input::-webkit-search-cancel-button { -webkit-appearance: none; }
+  .search input::placeholder { color: var(--astroscrap-color-text-muted); }
+  .search button { display: grid; place-items: center; padding: 8px; border: 0; background: transparent; color: var(--astroscrap-color-text-muted); cursor: pointer; }
+  .search-suggestions { position: absolute; z-index: 2; top: calc(100% + 8px); left: 0; right: 0; max-height: 320px; overflow-y: auto; margin: 0; padding: var(--astroscrap-spacing-sm) 0; list-style: none; border: 1px solid var(--astroscrap-color-border); border-radius: var(--astroscrap-border-radius); background: var(--astroscrap-color-background); box-shadow: 0 4px 12px color-mix(in srgb, var(--astroscrap-color-text) 5%, transparent); }
+  .search-suggestions a { display: block; padding: var(--astroscrap-spacing-sm) var(--astroscrap-spacing-md); text-decoration: none; overflow-wrap: anywhere; }
+  .search-suggestions [aria-selected="true"] { background: var(--astroscrap-color-surface); }
+  .footer { margin-top: var(--astroscrap-spacing-xl); padding: var(--astroscrap-spacing-md) 0; background: var(--astroscrap-color-surface); color: var(--astroscrap-color-text-muted); font-size: var(--astroscrap-font-size-sm); text-align: center; }
+  @media (max-width: 900px) {
+    .header-inner:has(.header-items) { grid-template-columns: minmax(0, 1fr) minmax(0, auto); padding-block: var(--astroscrap-spacing-sm); }
+    .header-inner:has(.header-items) .header-items { grid-column: 2; grid-row: 1; max-width: 60vw; }
+    .header-inner:has(.header-items) .header-search { grid-column: 1 / -1; grid-row: 2; }
+  }
+  @media (max-width: 640px) {
+    .wrap, .header-inner, .footer > div { width: calc(100% - 32px); }
+    .header-inner { grid-template-columns: auto minmax(0, 1fr); gap: 12px; }
+  }
+  @media (max-width: 360px) { .header-inner { grid-template-columns: 1fr; padding-block: 8px; gap: 6px; } }
+</style>

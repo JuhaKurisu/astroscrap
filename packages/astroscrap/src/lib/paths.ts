@@ -1,0 +1,18 @@
+import { isAbsolute, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+export const noteSlug = (id: string) => id.replace(/ /g, "_");
+
+/** Normalizes an Astro `base` value to either `/` or `/path/`. */
+export function normalizeBase(base: string): string {
+  const path = base.replace(/^\/+|\/+$/g, "");
+  return path ? `/${path}/` : "/";
+}
+
+export const noteUrl = (id: string, base = "/") =>
+  `${normalizeBase(base)}${encodeURIComponent(noteSlug(id)).replace(/%2C/gi, ",")}/`;
+
+export function resolveProjectPath(path: string | URL, root: URL): string {
+  if (path instanceof URL) return fileURLToPath(path);
+  return path.startsWith(".") || isAbsolute(path) ? resolve(fileURLToPath(root), path) : path;
+}

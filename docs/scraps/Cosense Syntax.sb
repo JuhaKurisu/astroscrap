@@ -1,0 +1,104 @@
+Examples of [Cosense] (Scrapbox) syntax supported by [Astroscrap].
+
+[* Text]
+code:example.sb
+ [* Bold], [/ italic], and [- strikethrough].
+[* Bold], [/ italic], and [- strikethrough].
+
+[* Links]
+code:example.sb
+ [Writing Notes]
+ [Astro https://astro.build]
+[Writing Notes]
+[Astro https://astro.build]
+
+[* Hashtags]
+code:example.sb
+ #Cosense
+#Cosense
+
+[* Lists]
+Indent lines to make a list.
+code:example.sb
+  Apple
+  Banana
+   Green banana
+ Apple
+ Banana
+  Green banana
+
+[* Quotes]
+code:example.sb
+ > A quoted passage.
+> A quoted passage.
+
+[* Code]
+code:example.sb
+ Use `inline code` in a sentence.
+Use `inline code` in a sentence.
+
+code:example.sb
+ code:hello.js
+  console.log("Hello!");
+code:hello.js
+ console.log("Hello!");
+
+[* Tables]
+Separate cells with tabs.
+code:example.sb
+ table:Fruit
+  Name	Color
+  Apple	Red
+  Banana	Yellow
+table:Fruit
+ Name	Color
+ Apple	Red
+ Banana	Yellow
+
+[* Math]
+code:example.sb
+ [$ E = mc^2]
+[$ E = mc^2]
+
+[* Bold shorthand]
+code:example.sb
+ [[Bold text]]
+[[Bold text]]
+
+[* Nested decorations]
+code:example.sb
+ [* Bold and [/ italic]]
+[* Bold and [/ italic]]
+
+[* External project links]
+code:example.sb
+ [/help/Getting Started]
+[/help/Getting Started]
+
+[* Images]
+code:example.sb
+ [https://astro.build/favicon.svg]
+[https://astro.build/favicon.svg]
+
+[* Full-width images]
+code:example.sb
+ [[https://astro.build/favicon.svg]]
+[[https://astro.build/favicon.svg]]
+
+[* Commands]
+code:example.sb
+ $ echo hello
+ % pwd
+$ echo hello
+% pwd
+
+[* Mermaid]
+code:example.sb
+ code:diagram.mermaid
+  flowchart LR
+   A[Write] --> B[Preview]
+   B --> C[Publish]
+code:diagram.mermaid
+ flowchart LR
+  A[Write] --> B[Preview]
+  B --> C[Publish]

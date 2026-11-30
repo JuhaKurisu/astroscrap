@@ -1,0 +1,70 @@
+const input = document.querySelector<HTMLInputElement>("#note-search")!;
+const form = input.form!;
+const list = document.querySelector<HTMLElement>("#search-suggestions")!;
+const options = [...list.querySelectorAll<HTMLElement>('[role="option"]')];
+const normalize = (text: string) => text.normalize("NFKC").toLowerCase();
+let matches: HTMLElement[] = [];
+let active = -1;
+
+function select(index: number) {
+  active = index;
+  options.forEach((option) =>
+    option.setAttribute("aria-selected", String(option === matches[active])),
+  );
+  if (matches[active]) input.setAttribute("aria-activedescendant", matches[active].id);
+  else input.removeAttribute("aria-activedescendant");
+}
+
+function close() {
+  list.hidden = true;
+  input.setAttribute("aria-expanded", "false");
+  select(-1);
+}
+
+function update() {
+  const query = normalize(input.value).trim();
+  const words = query.split(/\s+/);
+  matches = query
+    ? options.filter((option) =>
+        words.every((word) => normalize(option.dataset.search ?? "").includes(word)),
+      )
+    : [];
+  options.forEach((option) => {
+    option.hidden = !matches.includes(option);
+  });
+  list.hidden = matches.length === 0;
+  input.setAttribute("aria-expanded", String(!list.hidden));
+  select(-1);
+}
+
+input.addEventListener("input", update);
+input.addEventListener("focus", update);
+input.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    close();
+  } else if ((event.key === "ArrowDown" || event.key === "ArrowUp") && matches.length) {
+    event.preventDefault();
+    select(
+      event.key === "ArrowDown"
+        ? (active + 1) % matches.length
+        : active <= 0
+          ? matches.length - 1
+          : active - 1,
+    );
+    matches[active].scrollIntoView({ block: "nearest" });
+  }
+});
+form.addEventListener(
+  "submit",
+  (event) => {
+    event.preventDefault();
+    const selected = matches[active] ?? (matches.length === 1 ? matches[0] : undefined);
+    if (selected) {
+      location.href = selected.querySelector<HTMLAnchorElement>("a")!.href;
+    }
+  },
+  true,
+);
+document.addEventListener("pointerdown", (event) => {
+  if (!form.contains(event.target as Node)) close();
+});

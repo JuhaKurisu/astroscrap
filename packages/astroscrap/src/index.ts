@@ -1,0 +1,44 @@
+// oxlint-disable-next-line typescript/triple-slash-reference -- loads the virtual module declaration for consumers.
+/// <reference path="./lib/virtual-config.d.ts" />
+
+import type { AstroIntegration } from "astro";
+import { markdownConfig } from "./lib/markdown";
+import { noteSlug, noteUrl } from "./lib/paths";
+import { resolveOptions, type ScrapOptions } from "./lib/options";
+import { createVirtualConfigPlugin } from "./lib/virtual-config";
+
+export { scrapLoader } from "./loader";
+export type { ScrapParser, ScrapRenderContext, ScrapRenderResult } from "./parser-types";
+export type { HeaderItem, ScrapOptions } from "./lib/options";
+
+const PAGES = [
+  ["/", "index.astro"],
+  ["/[id]", "[id].astro"],
+  ["/404", "404.astro"],
+] as const;
+
+export default function scrap(options: ScrapOptions = {}): AstroIntegration {
+  const settings = resolveOptions(options);
+
+  return {
+    name: "astroscrap",
+    hooks: {
+      "astro:config:setup": ({ config, injectRoute, updateConfig }) => {
+        updateConfig({
+          markdown: markdownConfig(config, settings.baseDir, noteSlug, (id) =>
+            noteUrl(id, config.base),
+          ),
+          vite: { plugins: [createVirtualConfigPlugin(settings, config.root)] },
+        });
+
+        for (const [pattern, page] of PAGES) {
+          injectRoute({
+            pattern,
+            entrypoint: new URL(`../../src/pages/${page}`, import.meta.url),
+            prerender: true,
+          });
+        }
+      },
+    },
+  };
+}
