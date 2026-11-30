@@ -42,7 +42,7 @@ if (thumbnail && !/^(?:\/|https?:\/\/)/i.test(thumbnail)) {
 const excerpt = preview?.excerpt;
 ---
 <li class="note-card">
-  <a href={noteUrl(note.id, base)}>
+  <a href={noteUrl(note.id, base)} data-astro-prefetch="hover">
     {index ? <div class="card-heading">{status && <span class="pin" aria-label={status.label}><Icon icon={status.icon} /></span>}<h2>{title}</h2></div> : <h3>{title}</h3>}
     {thumbnail && image ? (
       <img class="note-thumbnail" src={thumbnail} alt={image.alt} loading="lazy" decoding="async" />
