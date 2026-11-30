@@ -1,6 +1,6 @@
 {
   "name": "astroscrap",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "An Astro integration for building interconnected Markdown notes sites",
   "keywords": [
     "astro",
@@ -44,7 +44,7 @@
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.3.9",
-    "@astroscrap/cosense-parser": "^0.1.0",
+    "@astroscrap/cosense-parser": "^0.1.1",
     "@types/mdast": "^4.0.4",
     "@types/node": "^24.19.2",
     "katex": "^0.19.1",
