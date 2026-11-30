@@ -29,7 +29,21 @@ export default function scrap(options: ScrapOptions = {}): AstroIntegration {
           markdown: markdownConfig(config, settings.baseDir, noteSlug, (id) =>
             noteUrl(id, config.base),
           ),
-          vite: { plugins: [createVirtualConfigPlugin(settings, config.root)] },
+          prefetch: config.prefetch ?? true,
+          vite: {
+            plugins: [
+              createVirtualConfigPlugin(settings, config.root),
+              {
+                name: "astroscrap:katex-font-display",
+                enforce: "pre",
+                transform(css, id) {
+                  if (id.endsWith("/katex/dist/katex.min.css")) {
+                    return css.replaceAll("font-display:block", "font-display:swap");
+                  }
+                },
+              },
+            ],
+          },
         });
 
         for (const [pattern, page] of PAGES) {

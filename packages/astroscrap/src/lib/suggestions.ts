@@ -9,10 +9,9 @@ let matches: HTMLElement[] = [];
 let active = -1;
 
 function select(index: number) {
+  matches[active]?.setAttribute("aria-selected", "false");
   active = index;
-  options.forEach((option) =>
-    option.setAttribute("aria-selected", String(option === matches[active])),
-  );
+  matches[active]?.setAttribute("aria-selected", "true");
   if (matches[active]) input.setAttribute("aria-activedescendant", matches[active].id);
   else input.removeAttribute("aria-activedescendant");
 }
@@ -26,17 +25,14 @@ function close() {
 function update() {
   const query = normalize(input.value).trim();
   const words = query.split(/\s+/);
-  matches = query
-    ? options.filter((option) =>
-        words.every((word) => normalize(option.dataset.search ?? "").includes(word)),
-      )
-    : [];
-  options.forEach((option) => {
-    option.hidden = !matches.includes(option);
+  select(-1);
+  matches = options.filter((option) => {
+    const matched = Boolean(query) && words.every((word) => option.dataset.search!.includes(word));
+    option.hidden = !matched;
+    return matched;
   });
   list.hidden = matches.length === 0;
   input.setAttribute("aria-expanded", String(!list.hidden));
-  select(-1);
 }
 
 input.addEventListener("input", update);
@@ -52,7 +48,7 @@ input.addEventListener("focus", () => {
         option.id = `suggestion-${index}`;
         option.setAttribute("role", "option");
         option.setAttribute("aria-selected", "false");
-        option.dataset.search = note.search;
+        option.dataset.search = normalize(note.search);
         const link = document.createElement("a");
         link.href = note.href;
         link.tabIndex = -1;
