@@ -5,7 +5,8 @@
     "strict": true,
     "declaration": true,
     "outDir": "dist",
-    "types": []
+    "types": [],
+    "isolatedDeclarations": true
   },
   "include": ["src"]
 }

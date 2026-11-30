@@ -16,5 +16,8 @@
   "scripts": {
     "build": "vp pack",
     "prepack": "vp run build"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2"
   }
 }

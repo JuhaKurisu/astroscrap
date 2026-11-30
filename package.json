@@ -13,6 +13,7 @@
     "typecheck": "vp run astroscrap-docs#check"
   },
   "devDependencies": {
+    "typescript": "^6.0.3",
     "vite-plus": "1.6.0"
   },
   "overrides": {
