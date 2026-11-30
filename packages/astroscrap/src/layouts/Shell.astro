@@ -14,6 +14,9 @@ const { title } = Astro.props;
 const notes = (await getNotes()).filter((note) => isSearchableNote(note, import.meta.env.DEV));
 const base = normalizeBase(import.meta.env.BASE_URL);
 const icon = site.icon?.startsWith('/') ? `${base}${site.icon.slice(1)}` : site.icon;
+const pageTitle = title ? `${title} | ${site.title}` : site.title;
+const pageUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
+const imageUrl = new URL(`${base}og-image.png`, Astro.site ?? Astro.url).href;
 ---
 <!doctype html>
 <html lang={site.lang}>
@@ -21,7 +24,13 @@ const icon = site.icon?.startsWith('/') ? `${base}${site.icon.slice(1)}` : site.
     <meta charset="utf-8" />
     <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title ? `${title} | ${site.title}` : site.title}</title>
+    <title>{pageTitle}</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:site_name" content={site.title} />
+    <meta property="og:url" content={pageUrl.href} />
+    <meta property="og:image" content={imageUrl} />
+    <meta name="twitter:card" content="summary" />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
