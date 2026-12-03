@@ -17,6 +17,7 @@ const PAGES = [
   ["/[id]", "[id].astro"],
   ["/404", "404.astro"],
   ["/_astroscrap/search.json", "search.json.ts"],
+  ["/_astroscrap/notes/[page]", "notes-page.astro"],
 ] as const;
 
 export default function scrap(options: ScrapOptions = {}): AstroIntegration {

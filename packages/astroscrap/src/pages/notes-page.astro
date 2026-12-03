@@ -1,0 +1,15 @@
+---
+import Shell from '../layouts/Shell.astro';
+import NoteListing from '../components/NoteListing.astro';
+import { getIndexNotes, PAGE_SIZE } from '../lib/index-notes';
+
+export async function getStaticPaths() {
+  const notes = await getIndexNotes();
+  return Array.from({ length: Math.max(0, Math.ceil(notes.length / PAGE_SIZE) - 1) }, (_, index) => ({
+    params: { page: String(index + 2) },
+    props: { notes, page: index + 2 },
+  }));
+}
+const { notes, page } = Astro.props;
+---
+<Shell><NoteListing notes={notes} page={page} /></Shell>

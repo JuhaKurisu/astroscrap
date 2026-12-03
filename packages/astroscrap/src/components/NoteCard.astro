@@ -54,7 +54,7 @@ const excerpt = preview?.excerpt;
   </a>
 </li>
 <style>
-  .note-card { position: relative; aspect-ratio: 1; min-width: 0; }
+  .note-card { position: relative; aspect-ratio: 1; min-width: 0; content-visibility: auto; }
   .note-card > a { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; padding: 18px; border: 1px solid var(--astroscrap-color-border); border-radius: var(--astroscrap-border-radius); text-decoration: none; overflow-wrap: anywhere; }
   .note-card :is(h2, h3, p) { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
   .note-card :is(h2, h3) { margin: 0; font-size: var(--astroscrap-font-size-base); line-height: 1.6; font-weight: 700; -webkit-line-clamp: 2; }
