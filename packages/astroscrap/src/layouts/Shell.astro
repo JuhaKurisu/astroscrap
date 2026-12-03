@@ -141,8 +141,8 @@ const imageUrl = new URL(`${base}og-image.png`, Astro.site ?? Astro.url).href;
   .search input::placeholder { color: var(--astroscrap-color-text-muted); }
   .search button { display: grid; place-items: center; padding: 8px; border: 0; background: transparent; color: var(--astroscrap-color-text-muted); cursor: pointer; }
   .search-suggestions { position: absolute; z-index: 2; top: calc(100% + 8px); left: 0; right: 0; max-height: 320px; overflow-y: auto; margin: 0; padding: var(--astroscrap-spacing-sm) 0; list-style: none; border: 1px solid var(--astroscrap-color-border); border-radius: var(--astroscrap-border-radius); background: var(--astroscrap-color-background); box-shadow: 0 4px 12px color-mix(in srgb, var(--astroscrap-color-text) 5%, transparent); }
-  .search-suggestions a { display: block; padding: var(--astroscrap-spacing-sm) var(--astroscrap-spacing-md); text-decoration: none; overflow-wrap: anywhere; }
-  .search-suggestions [aria-selected="true"] { background: var(--astroscrap-color-surface); }
+  .search-suggestions :global(a) { display: block; padding: var(--astroscrap-spacing-sm) var(--astroscrap-spacing-md); text-decoration: none; overflow-wrap: anywhere; }
+  .search-suggestions :global([aria-selected="true"]) { background: var(--astroscrap-color-surface); }
   .footer { margin-top: var(--astroscrap-spacing-xl); padding: var(--astroscrap-spacing-md) 0; background: var(--astroscrap-color-surface); color: var(--astroscrap-color-text-muted); font-size: var(--astroscrap-font-size-sm); text-align: center; }
   @media (max-width: 900px) {
     .header-inner:has(.header-items) { grid-template-columns: minmax(0, 1fr) minmax(0, auto); padding-block: var(--astroscrap-spacing-sm); }
