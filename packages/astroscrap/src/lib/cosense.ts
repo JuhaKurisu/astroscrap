@@ -89,9 +89,12 @@ export async function renderCosense(
             if (!safeUrl.test(node.url)) return escape(label);
             if (/^https?:\/\//i.test(node.url)) {
               let id: string | undefined;
-              try { id = youTubeVideoId(new URL(node.url)); } catch {}
+              try {
+                id = youTubeVideoId(new URL(node.url));
+              } catch {}
               if (id) {
-                if (!preview.image && !preview.video) preview.video = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+                if (!preview.image && !preview.video)
+                  preview.video = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
                 return `<iframe class="cosense-video" src="https://www.youtube-nocookie.com/embed/${id}" title="YouTube video" loading="lazy" allowfullscreen></iframe>`;
               }
               if (videoFile(node.url)) {

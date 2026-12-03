@@ -93,7 +93,11 @@ const remarkCards: RemarkPlugin<[]> = () => async (tree, file) => {
     }
 
     if (videoFile(url.href)) {
-      replaceWithHtml(parent, index, `<video class="note-video" src="${escapeHtml(url.href)}" controls preload="metadata"></video>`);
+      replaceWithHtml(
+        parent,
+        index,
+        `<video class="note-video" src="${escapeHtml(url.href)}" controls preload="metadata"></video>`,
+      );
       return;
     }
 
