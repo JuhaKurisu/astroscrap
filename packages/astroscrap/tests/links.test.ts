@@ -130,3 +130,13 @@ test("the 404 route is not treated as a missing note", async () => {
   expect(code).toContain('<a href="/404/">404</a>');
   expect(metadata.frontmatter.noteTargets).toEqual([]);
 });
+
+test("card previews use the first image or video in document order", async () => {
+  const renderer = await unified({ remarkPlugins: [[remarkNoteLinks, { root }]] }).createRenderer({});
+  const imageFirst = await renderer.render("![image](/first.png)\n\nhttps://youtu.be/dQw4w9WgXcQ");
+  expect(imageFirst.metadata.frontmatter.notePreview.image.src).toBe("/first.png");
+  expect(imageFirst.metadata.frontmatter.notePreview.video).toBeUndefined();
+  const videoFirst = await renderer.render("https://youtu.be/dQw4w9WgXcQ\n\n![image](/first.png)");
+  expect(videoFirst.metadata.frontmatter.notePreview.video).toBe("https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg");
+  expect(videoFirst.metadata.frontmatter.notePreview.image).toBeUndefined();
+});

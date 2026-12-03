@@ -5,6 +5,7 @@ import type { NotePreview } from '../parser-types';
 import { isPinnedNote } from '../lib/visibility';
 import { Pin, EyeOff, LockKeyhole } from 'lucide';
 import Icon from './Icon.astro';
+import { videoFile } from '../lib/video';
 
 interface Props {
   note: CollectionEntry<'notes'>;
@@ -44,7 +45,9 @@ const excerpt = preview?.excerpt;
 <li class="note-card">
   <a href={noteUrl(note.id, base)} data-astro-prefetch="hover">
     {index ? <div class="card-heading">{status && <span class="pin" aria-label={status.label}><Icon icon={status.icon} /></span>}<h2>{title}</h2></div> : <h3>{title}</h3>}
-    {thumbnail && image ? (
+    {preview?.video ? (
+      videoFile(preview.video) ? <video class="note-thumbnail" src={preview.video} preload="metadata" muted></video> : <img class="note-thumbnail" src={preview.video} alt="" loading="lazy" decoding="async" />
+    ) : thumbnail && image ? (
       <img class="note-thumbnail" src={thumbnail} alt={image.alt} loading="lazy" decoding="async" />
     ) : excerpt && <p>{excerpt}</p>}
     {distance && <span class="sr-only">{distance === 1 ? 'Directly linked note' : 'Indirectly linked note'}</span>}
