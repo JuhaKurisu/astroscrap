@@ -4,10 +4,12 @@ import type { RemarkPlugin } from "@astrojs/markdown-remark";
 import type { Definition, Html, Link, LinkReference, Paragraph, Root, Text } from "mdast";
 import { CircleAlert, Info, Lightbulb, ShieldAlert, TriangleAlert, type IconNode } from "lucide";
 import { EXIT, SKIP, visit } from "unist-util-visit";
+import { youTubeVideoId, videoFile } from "./video";
 import { normalizeBase } from "./paths";
 
 export interface NotePreview {
   excerpt?: string;
+  video?: string;
   image?: { src: string; alt: string };
 }
 
@@ -192,6 +194,16 @@ function extractNotePreview(tree: Root): NotePreview {
     if (!imageDefinitions.has(identifier)) imageDefinitions.set(identifier, url);
   });
   visit(tree, (node) => {
+    if (node.type === "link") {
+      try {
+        const url = new URL(node.url);
+        if (!/^https?:$/.test(url.protocol)) return;
+        const id = youTubeVideoId(url);
+        if (id) preview.video = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+        else if (videoFile(url.href)) preview.video = url.href;
+        if (preview.video) return EXIT;
+      } catch {}
+    }
     if (node.type !== "image" && node.type !== "imageReference") return;
     const src = node.type === "image" ? node.url : imageDefinitions.get(node.identifier);
     if (!src || (/^[a-z][a-z0-9+.-]*:/i.test(src) && !/^https?:\/\//i.test(src))) return;

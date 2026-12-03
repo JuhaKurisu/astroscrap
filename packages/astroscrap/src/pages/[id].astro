@@ -225,6 +225,7 @@ const visibilityNotice = visibility === 'unlisted'
   .prose :global(.card-icon) { width: 16px; height: 16px; flex: none; object-fit: contain; }
   .prose :global(.card-description) { white-space: pre-wrap; }
   .prose :global(.card-description:empty) { display: none; }
+  .prose :global(.note-video), .prose :global(.cosense-video) { max-width: 100%; width: 100%; aspect-ratio: 16 / 9; border: 0; }
   .prose :global(.video-card) { margin-block: var(--astroscrap-spacing-md); overflow: hidden; border-radius: var(--astroscrap-border-radius); aspect-ratio: 16 / 9; background: var(--astroscrap-color-surface); }
   .prose :global(.video-card iframe) { display: block; width: 100%; height: 100%; border: 0; }
 </style>

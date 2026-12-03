@@ -2,10 +2,10 @@ import type { RemarkPlugin } from "@astrojs/markdown-remark";
 import type { Link, Paragraph, Parent } from "mdast";
 import { siGithub } from "simple-icons";
 import { visit } from "unist-util-visit";
+import { youTubeVideoId, videoFile } from "./video.js";
 import { fetchOpenGraph, type OpenGraph } from "./open-graph.js";
 
 const githubIcon = `<svg class="card-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="${siGithub.path}"></path></svg>`;
-const youtubeHosts = new Set(["youtube.com", "www.youtube.com", "m.youtube.com"]);
 const tweetHosts = new Set(["x.com", "www.x.com", "twitter.com", "www.twitter.com"]);
 
 const escapeHtml = (value: string) =>
@@ -36,22 +36,6 @@ function httpUrl(value: string): URL | undefined {
   } catch {
     return undefined;
   }
-}
-
-function youTubeVideoId(url: URL): string | undefined {
-  const host = url.hostname.toLowerCase();
-  let id: string | null | undefined;
-
-  if (host === "youtu.be") {
-    id = url.pathname.slice(1);
-  } else if (youtubeHosts.has(host)) {
-    id =
-      url.pathname === "/watch"
-        ? url.searchParams.get("v")
-        : /^\/(?:shorts|embed)\/([^/]+)/.exec(url.pathname)?.[1];
-  }
-
-  return id && /^[\w-]{11}$/.test(id) ? id : undefined;
 }
 
 function githubRepository(url: URL): string | undefined {
@@ -105,6 +89,15 @@ const remarkCards: RemarkPlugin<[]> = () => async (tree, file) => {
     const videoId = youTubeVideoId(url);
     if (videoId) {
       replaceWithHtml(parent, index, renderVideoCard(videoId));
+      return;
+    }
+
+    if (videoFile(url.href)) {
+      replaceWithHtml(
+        parent,
+        index,
+        `<video class="note-video" src="${escapeHtml(url.href)}" controls preload="metadata"></video>`,
+      );
       return;
     }
 

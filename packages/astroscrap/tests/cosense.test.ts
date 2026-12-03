@@ -69,3 +69,25 @@ test("distinguishes regular and full-width images", async () => {
   expect(result.html).toContain('class="cosense-image"');
   expect(result.html).toContain('class="cosense-image-full"');
 });
+
+test("renders videos and uses the first video for the card preview", async () => {
+  const result = await cosense(
+    "[https://example.com/image.png]\n[https://youtu.be/dQw4w9WgXcQ]\n[https://example.com/movie.mp4]",
+    {
+      noteLink: (id) => ({ id, href: id, missing: false }),
+    },
+  );
+  expect(result.html).toContain('src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"');
+  expect(result.html).toContain(
+    '<video class="note-video" src="https://example.com/movie.mp4" controls',
+  );
+  expect(result.notePreview?.image?.src).toBe("https://example.com/image.png");
+  const videoFirst = await cosense(
+    "[https://youtu.be/dQw4w9WgXcQ] [https://example.com/image.png]",
+    {
+      noteLink: (id) => ({ id, href: id, missing: false }),
+    },
+  );
+  expect(videoFirst.notePreview?.video).toBe("https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg");
+  expect(videoFirst.notePreview?.image).toBeUndefined();
+});

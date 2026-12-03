@@ -1,3 +1,4 @@
+import { youTubeVideoId, videoFile } from "./video";
 import katex from "katex";
 import { renderMermaid } from "./mermaid.js";
 import { parse, type Document, type Inline } from "@astroscrap/cosense-parser";
@@ -86,6 +87,21 @@ export async function renderCosense(
           case "media": {
             const label = node.label ?? node.url;
             if (!safeUrl.test(node.url)) return escape(label);
+            if (/^https?:\/\//i.test(node.url)) {
+              let id: string | undefined;
+              try {
+                id = youTubeVideoId(new URL(node.url));
+              } catch {}
+              if (id) {
+                if (!preview.image && !preview.video)
+                  preview.video = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+                return `<iframe class="cosense-video" src="https://www.youtube-nocookie.com/embed/${id}" title="YouTube video" loading="lazy" allowfullscreen></iframe>`;
+              }
+              if (videoFile(node.url)) {
+                if (!preview.image && !preview.video) preview.video = node.url;
+                return `<video class="note-video" src="${escape(node.url)}" controls preload="metadata"></video>`;
+              }
+            }
             if (node.type !== "media" || !imageUrl.test(node.url)) {
               prose?.push(label);
               return `<a href="${escape(node.url)}">${escape(label)}</a>`;
@@ -94,7 +110,7 @@ export async function renderCosense(
               ? node.url.replace(/\/\/gyazo\.com\//i, "//i.gyazo.com/") + ".png"
               : node.url;
             const alt = node.label ?? "";
-            preview.image ??= { src, alt };
+            if (!preview.image && !preview.video) preview.image = { src, alt };
             const image = `<img src="${escape(src)}" alt="${escape(alt)}" class="${node.fullWidth ? "cosense-image-full" : "cosense-image"}">`;
             return node.href && safeUrl.test(node.href)
               ? `<a href="${escape(node.href)}">${image}</a>`

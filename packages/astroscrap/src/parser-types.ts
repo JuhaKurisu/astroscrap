@@ -1,5 +1,6 @@
 export interface NotePreview {
   excerpt?: string;
+  video?: string;
   image?: { src: string; alt: string };
 }
 
