@@ -1,7 +1,9 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import { LoaderCircle } from 'lucide';
 import { normalizeBase } from '../lib/paths';
 import { PAGE_SIZE } from '../lib/index-notes';
+import Icon from './Icon.astro';
 import NoteCard from './NoteCard.astro';
 import NoteGrid from './NoteGrid.astro';
 
@@ -20,16 +22,20 @@ const next = page * PAGE_SIZE < notes.length ? `${base}_astroscrap/notes/${page 
     {page === 1 && next && <noscript>{notes.slice(PAGE_SIZE).map((note) => <NoteCard note={note} index />)}</noscript>}
   </NoteGrid>
   {page === 1 && next && <noscript><style is:global>.next-notes { display: none; }</style></noscript>}
-  {next && <p class="next-notes"><a href={next}>More notes</a></p>}
+  {next && <p class="next-notes"><span role="status" hidden><span class="spinner"><Icon icon={LoaderCircle} /></span><span class="sr-only">Loading notes…</span></span><a href={next}>Continue to the next page</a></p>}
 </section>
 <script>
   const section = document.querySelector<HTMLElement>('#notes');
   const grid = section?.querySelector('.note-grid');
   const next = section?.querySelector<HTMLAnchorElement>('.next-notes a');
-  if (grid && next && 'IntersectionObserver' in window) {
+  const container = next?.parentElement;
+  const status = container?.querySelector<HTMLElement>('[role="status"]');
+  if (grid && next && container && status && 'IntersectionObserver' in window) {
+    next.hidden = true;
     const observer = new IntersectionObserver(async (entries) => {
       if (!entries.some((entry) => entry.isIntersecting)) return;
-      observer.unobserve(next);
+      observer.unobserve(container);
+      status.hidden = false;
       try {
         const response = await fetch(next.href);
         if (!response.ok) throw new Error('Failed to load notes');
@@ -40,19 +46,25 @@ const next = page * PAGE_SIZE < notes.length ? `${base}_astroscrap/notes/${page 
         const following = document.querySelector<HTMLAnchorElement>('#notes .next-notes a');
         if (following) {
           next.href = following.href;
-          observer.observe(next);
+          status.hidden = true;
+          observer.observe(container);
         } else {
           next.parentElement?.remove();
           observer.disconnect();
         }
       } catch {
+        status.hidden = true;
+        next.hidden = false;
         observer.disconnect();
       }
     }, { rootMargin: '400px' });
-    observer.observe(next);
+    observer.observe(container);
   }
 </script>
 <style>
   .library { padding-top: var(--astroscrap-spacing-lg); }
   .next-notes { margin-block: var(--astroscrap-spacing-lg); text-align: center; }
+  .spinner { display: inline-block; animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
 </style>
