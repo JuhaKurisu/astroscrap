@@ -1,0 +1,58 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { normalizeBase } from '../lib/paths';
+import { PAGE_SIZE } from '../lib/index-notes';
+import NoteCard from './NoteCard.astro';
+import NoteGrid from './NoteGrid.astro';
+
+interface Props {
+  notes: CollectionEntry<'notes'>[];
+  page: number;
+}
+const { notes, page } = Astro.props;
+const base = normalizeBase(import.meta.env.BASE_URL);
+const next = page * PAGE_SIZE < notes.length ? `${base}_astroscrap/notes/${page + 1}/` : undefined;
+---
+<section id="notes" class="library" aria-labelledby="notes-title">
+  <h1 id="notes-title" class="sr-only">Notes</h1>
+  <NoteGrid>
+    {notes.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map((note) => <NoteCard note={note} index />)}
+    {page === 1 && next && <noscript>{notes.slice(PAGE_SIZE).map((note) => <NoteCard note={note} index />)}</noscript>}
+  </NoteGrid>
+  {page === 1 && next && <noscript><style is:global>.next-notes { display: none; }</style></noscript>}
+  {next && <p class="next-notes"><a href={next}>More notes</a></p>}
+</section>
+<script>
+  const section = document.querySelector<HTMLElement>('#notes');
+  const grid = section?.querySelector('.note-grid');
+  const next = section?.querySelector<HTMLAnchorElement>('.next-notes a');
+  if (grid && next && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(async (entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      observer.unobserve(next);
+      try {
+        const response = await fetch(next.href);
+        if (!response.ok) throw new Error('Failed to load notes');
+        const document = new DOMParser().parseFromString(await response.text(), 'text/html');
+        const cards = document.querySelectorAll('#notes .note-grid > li');
+        if (!cards.length) throw new Error('No notes found');
+        grid.append(...cards);
+        const following = document.querySelector<HTMLAnchorElement>('#notes .next-notes a');
+        if (following) {
+          next.href = following.href;
+          observer.observe(next);
+        } else {
+          next.parentElement?.remove();
+          observer.disconnect();
+        }
+      } catch {
+        observer.disconnect();
+      }
+    }, { rootMargin: '400px' });
+    observer.observe(next);
+  }
+</script>
+<style>
+  .library { padding-top: var(--astroscrap-spacing-lg); }
+  .next-notes { margin-block: var(--astroscrap-spacing-lg); text-align: center; }
+</style>
