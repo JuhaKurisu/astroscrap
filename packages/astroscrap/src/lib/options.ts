@@ -1,11 +1,18 @@
 import { icons } from "lucide";
 import * as brands from "simple-icons";
 
-export type HeaderItem =
+type LegacyHeaderItem =
   | { icon: keyof typeof icons; label: string; url: string }
   | { brand: keyof typeof brands; label: string; url: string }
   | { text: string; url?: string }
   | { component: string | URL };
+
+export type HeaderItem =
+  | LegacyHeaderItem
+  | { type: "icon"; icon: keyof typeof icons; label: string; url: string }
+  | { type: "brand"; brand: keyof typeof brands; label: string; url: string }
+  | { type: "text"; text: string; url?: string }
+  | { type: "component"; component: string | URL };
 
 export interface ScrapOptions {
   baseDir?: string;
@@ -27,7 +34,7 @@ export interface ResolvedScrapOptions {
   author: string;
   lang: string;
   search: { placeholder: string };
-  headerItems: HeaderItem[];
+  headerItems: LegacyHeaderItem[];
   styles?: string | URL;
   footer?: ScrapOptions["footer"];
 }
@@ -59,7 +66,7 @@ function invalidHeaderItem(): never {
   throw new TypeError(INVALID_HEADER_ITEM);
 }
 
-function assertHeaderItem(item: unknown): asserts item is HeaderItem {
+function assertHeaderItem(item: unknown): asserts item is LegacyHeaderItem {
   if (!item || typeof item !== "object" || Array.isArray(item)) invalidHeaderItem();
 
   const value = item as Record<string, unknown>;
@@ -134,8 +141,19 @@ export function resolveOptions(options: ScrapOptions = {}): ResolvedScrapOptions
     throw new TypeError("Scrap: header.items must be an array.");
   }
 
-  const headerItems = header.items ?? [];
-  for (const item of headerItems) assertHeaderItem(item);
+  const headerItems = (header.items ?? []).map((item) => {
+    if (!item || typeof item !== "object" || Array.isArray(item)) invalidHeaderItem();
+    if (!("type" in item)) {
+      assertHeaderItem(item);
+      return item;
+    }
+    const { type, ...fields } = item;
+    if (!["icon", "brand", "text", "component"].includes(type) || !(type in fields)) {
+      invalidHeaderItem();
+    }
+    assertHeaderItem(fields);
+    return fields;
+  });
 
   if (options.styles !== undefined && !isComponentPath(options.styles)) {
     throw new TypeError("Scrap: invalid styles path.");

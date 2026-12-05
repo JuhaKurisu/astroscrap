@@ -126,11 +126,16 @@ test("supports Lucide links, text, and custom components in header order", () =>
   const integration = scrap({
     header: {
       items: [
-        { icon: "Code", label: "GitHub", url: "https://github.com/example" },
-        { brand: "siGithub", label: "GitHub brand", url: "https://github.com/example" },
-        { text: "About", url: "/about/" },
+        { type: "icon", icon: "Code", label: "GitHub", url: "https://github.com/example" },
+        {
+          type: "brand",
+          brand: "siGithub",
+          label: "GitHub brand",
+          url: "https://github.com/example",
+        },
+        { type: "text", text: "About", url: "/about/" },
         { text: "Hello" },
-        { component: "./src/Badge.astro" },
+        { type: "component", component: "./src/Badge.astro" },
       ],
     },
   });
@@ -186,4 +191,15 @@ test("rejects unknown icons and unsafe URLs", () => {
       header: { items: [{ brand: "siGithub", label: "Test", url: "javascript:alert(1)" }] },
     }),
   ).toThrow("invalid header item");
+});
+
+test("rejects mismatched and unknown header item types", () => {
+  expect(() =>
+    scrap({
+      header: { items: [{ type: "text", icon: "Code", label: "Test", url: "/" }] },
+    } as never),
+  ).toThrow("invalid header item");
+  expect(() => scrap({ header: { items: [{ type: "unknown", text: "Test" }] } } as never)).toThrow(
+    "invalid header item",
+  );
 });
