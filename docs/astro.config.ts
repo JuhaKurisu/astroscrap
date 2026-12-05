@@ -16,6 +16,7 @@ export default defineConfig({
       header: {
         items: [
           {
+            type: "brand",
             brand: "siGithub",
             label: "GitHub",
             url: "https://github.com/nuskey8",

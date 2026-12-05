@@ -30,12 +30,12 @@ Use `header.items` to display icon links, text, and custom Astro components in o
 astroscrap({
   header: {
     items: [
-      { brand: "siGithub", label: "GitHub", url: "https://github.com/example" },
-      { brand: "siX", label: "X", url: "https://x.com/example" },
-      { icon: "Mail", label: "Email", url: "mailto:hello@example.com" },
-      { text: "About", url: "/about/" },
-      { text: "Hello" },
-      { component: "./src/components/HeaderBadge.astro" },
+      { type: "brand", brand: "siGithub", label: "GitHub", url: "https://github.com/example" },
+      { type: "brand", brand: "siX", label: "X", url: "https://x.com/example" },
+      { type: "icon", icon: "Mail", label: "Email", url: "mailto:hello@example.com" },
+      { type: "text", text: "About", url: "/about/" },
+      { type: "text", text: "Hello" },
+      { type: "component", component: "./src/components/HeaderBadge.astro" },
     ],
   },
 });
@@ -43,6 +43,7 @@ astroscrap({
 
 | Property | Description                            |
 | -------- | -------------------------------------- |
+| `type` | Item type: `brand`, `icon`, `text`, or `component`. |
 | `brand`  | A Simple Icons export name. (optional) |
 | `icon`   | A Lucide PascalCase name. (optional)   |
 | `label`  | An accessible name.                    |
