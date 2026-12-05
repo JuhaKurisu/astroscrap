@@ -127,7 +127,12 @@ test("supports Lucide links, text, and custom components in header order", () =>
     header: {
       items: [
         { type: "icon", icon: "Code", label: "GitHub", url: "https://github.com/example" },
-        { type: "brand", brand: "siGithub", label: "GitHub brand", url: "https://github.com/example" },
+        {
+          type: "brand",
+          brand: "siGithub",
+          label: "GitHub brand",
+          url: "https://github.com/example",
+        },
         { type: "text", text: "About", url: "/about/" },
         { text: "Hello" },
         { type: "component", component: "./src/Badge.astro" },
@@ -189,6 +194,12 @@ test("rejects unknown icons and unsafe URLs", () => {
 });
 
 test("rejects mismatched and unknown header item types", () => {
-  expect(() => scrap({ header: { items: [{ type: "text", icon: "Code", label: "Test", url: "/" }] } } as never)).toThrow("invalid header item");
-  expect(() => scrap({ header: { items: [{ type: "unknown", text: "Test" }] } } as never)).toThrow("invalid header item");
+  expect(() =>
+    scrap({
+      header: { items: [{ type: "text", icon: "Code", label: "Test", url: "/" }] },
+    } as never),
+  ).toThrow("invalid header item");
+  expect(() => scrap({ header: { items: [{ type: "unknown", text: "Test" }] } } as never)).toThrow(
+    "invalid header item",
+  );
 });

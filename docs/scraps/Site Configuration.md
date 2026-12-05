@@ -41,13 +41,13 @@ astroscrap({
 });
 ```
 
-| Property | Description                            |
-| -------- | -------------------------------------- |
-| `type` | Item type: `brand`, `icon`, `text`, or `component`. |
-| `brand`  | A Simple Icons export name. (optional) |
-| `icon`   | A Lucide PascalCase name. (optional)   |
-| `label`  | An accessible name.                    |
-| `url`    | Destination URL. (optional)            |
+| Property | Description                                         |
+| -------- | --------------------------------------------------- |
+| `type`   | Item type: `brand`, `icon`, `text`, or `component`. |
+| `brand`  | A Simple Icons export name. (optional)              |
+| `icon`   | A Lucide PascalCase name. (optional)                |
+| `label`  | An accessible name.                                 |
+| `url`    | Destination URL. (optional)                         |
 
 ## Footer
 
