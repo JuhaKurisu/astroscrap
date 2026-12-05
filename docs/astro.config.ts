@@ -15,6 +15,7 @@ export default defineConfig({
       search: { placeholder: "Search documentation..." },
       header: {
         items: [
+          { type: "themeToggle" },
           {
             type: "brand",
             brand: "siGithub",

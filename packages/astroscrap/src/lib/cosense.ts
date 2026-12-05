@@ -20,7 +20,7 @@ const escapes: Record<string, string> = {
   "'": "&#39;",
 };
 const escape = (value: string) => value.replace(/[&<>"']/g, (character) => escapes[character]);
-const theme = "github-light";
+const themes = { light: "github-light", dark: "github-dark" } as const;
 let highlighter: ReturnType<typeof createHighlighter> | undefined;
 const languageLoads = new Map<string, Promise<void>>();
 
@@ -29,7 +29,10 @@ async function highlight(value: string, name: string): Promise<string> {
   if (!Object.hasOwn(bundledLanguages, lang) && !Object.hasOwn(bundledLanguagesAlias, lang)) {
     return `<pre><code>${escape(value)}</code></pre>`;
   }
-  const shiki = await (highlighter ??= createHighlighter({ themes: [theme], langs: [] }));
+  const shiki = await (highlighter ??= createHighlighter({
+    themes: Object.values(themes),
+    langs: [],
+  }));
   let load = languageLoads.get(lang);
   if (!load) {
     load = shiki.loadLanguage(lang as BundledLanguage).catch((error) => {
@@ -39,7 +42,7 @@ async function highlight(value: string, name: string): Promise<string> {
     languageLoads.set(lang, load);
   }
   await load;
-  return shiki.codeToHtml(value, { lang, theme });
+  return shiki.codeToHtml(value, { lang, themes, defaultColor: false });
 }
 
 export async function renderCosense(

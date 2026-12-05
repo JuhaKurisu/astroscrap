@@ -1,8 +1,10 @@
 ---
-import { Search, X } from 'lucide';
-import defaultFavicon from '../../assets/favicon.svg?url';
+import { Monitor, Moon, Search, Sun, X } from 'lucide';
 import defaultIcon from '../../assets/icon.svg?url';
+import darkIcon from '../../assets/icon-dark.svg?url';
 import Icon from '../components/Icon.astro';
+import ThemeInit from '../components/ThemeInit.astro';
+import Favicon from '../components/Favicon.astro';
 import '../styles/global.css';
 import 'katex/dist/katex.min.css';
 import { normalizeBase } from '../lib/paths';
@@ -21,7 +23,8 @@ const imageUrl = new URL(`${base}og-image.png`, Astro.site ?? Astro.url).href;
 <html lang={site.lang}>
   <head>
     <meta charset="utf-8" />
-    <link rel="icon" type="image/svg+xml" href={site.hasPublicFavicon ? `${base}favicon.svg` : defaultFavicon} />
+    <ThemeInit />
+    <Favicon />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta property="og:type" content="website" />
@@ -35,7 +38,11 @@ const imageUrl = new URL(`${base}og-image.png`, Astro.site ?? Astro.url).href;
     <a class="skip" href="#main">Skip to content</a>
     <header class="site-header">
       <div class="header-inner">
-        <a class="brand" href={base} aria-label={site.title}>{icon && <img src={icon} alt="" />} {Title ? <Title /> : <strong>{site.title}</strong>}</a>
+        <a class="brand" href={base} aria-label={site.title}>
+          {icon && <img class:list={{ "brand-icon-light": !site.icon }} src={icon} alt="" />}
+          {!site.icon && <img class="brand-icon-dark" src={darkIcon} alt="" />}
+          {Title ? <Title /> : <strong>{site.title}</strong>}
+        </a>
         <form class="search header-search" action={base} role="search" aria-label="Search notes">
           <label for="note-search" class="sr-only">Search notes</label>
           <Icon icon={Search} />
@@ -44,27 +51,65 @@ const imageUrl = new URL(`${base}og-image.png`, Astro.site ?? Astro.url).href;
           <ul id="search-suggestions" class="search-suggestions" role="listbox" data-url={`${base}_astroscrap/search.json`} hidden></ul>
           <span id="search-status" class="sr-only" role="status"></span>
         </form>
-        {HeaderItems.length > 0 && (
-          <div class="header-items">
-            {HeaderItems.map((item) => {
-              if ('component' in item) {
-                const Component = item.component;
-                return <Component />;
-              }
-              if ('icon' in item) {
-                return <a class="header-icon" href={item.url} aria-label={item.label} title={item.label}><Icon icon={item.icon} /></a>;
-              }
-              if ('brand' in item) {
-                return <a class="header-icon" href={item.url} aria-label={item.label} title={item.label}><svg class="brand-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d={item.brand} /></svg></a>;
-              }
-              return item.url ? <a class="header-text" href={item.url}>{item.text}</a> : <span class="header-text">{item.text}</span>;
-            })}
-          </div>
-        )}
+        {(HeaderItems.length > 0) && <div class="header-items">
+          {HeaderItems.map((item) => {
+            if ('themeToggle' in item) {
+              return <button class="header-icon theme-toggle" type="button" hidden>
+                <span data-theme-icon="system"><Icon icon={Monitor} /></span>
+                <span data-theme-icon="light" hidden><Icon icon={Sun} /></span>
+                <span data-theme-icon="dark" hidden><Icon icon={Moon} /></span>
+              </button>;
+            }
+            if ('component' in item) {
+              const Component = item.component;
+              return <Component />;
+            }
+            if ('icon' in item) {
+              return <a class="header-icon" href={item.url} aria-label={item.label} title={item.label}><Icon icon={item.icon} /></a>;
+            }
+            if ('brand' in item) {
+              return <a class="header-icon" href={item.url} aria-label={item.label} title={item.label}><svg class="brand-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d={item.brand} /></svg></a>;
+            }
+            return item.url ? <a class="header-text" href={item.url}>{item.text}</a> : <span class="header-text">{item.text}</span>;
+          })}
+
+        </div>}
       </div>
     </header>
     <main class="wrap" id="main"><slot /></main>
     <script>
+      const themeToggles = document.querySelectorAll<HTMLButtonElement>('.theme-toggle');
+      const root = document.documentElement;
+      const nextTheme = { system: 'light', light: 'dark', dark: 'system' } as const;
+      let theme: keyof typeof nextTheme = root.dataset.theme === 'light' || root.dataset.theme === 'dark'
+        ? root.dataset.theme
+        : 'system';
+
+      const updateThemeButtons = () => {
+        const label = `Color theme: ${theme}. Switch to ${nextTheme[theme]}.`;
+        for (const button of themeToggles) {
+          button.setAttribute('aria-label', label);
+          button.title = label;
+          button.querySelectorAll<HTMLElement>('[data-theme-icon]').forEach((icon) => {
+            icon.hidden = icon.dataset.themeIcon !== theme;
+          });
+          button.hidden = false;
+        }
+      };
+
+      themeToggles.forEach((button) => button.addEventListener('click', () => {
+        theme = nextTheme[theme];
+        if (theme === 'system') delete root.dataset.theme;
+        else root.dataset.theme = theme;
+        updateThemeButtons();
+        try {
+          localStorage.setItem('astroscrap-theme', theme);
+        } catch {
+          // The selected theme still applies to this page.
+        }
+      }));
+      updateThemeButtons();
+
       document.querySelectorAll<HTMLFormElement>('.search').forEach((form) => {
         const input = form.querySelector<HTMLInputElement>('input')!;
         const reset = form.querySelector<HTMLButtonElement>('button[type="reset"]')!;
@@ -127,9 +172,17 @@ const imageUrl = new URL(`${base}og-image.png`, Astro.site ?? Astro.url).href;
   .header-inner { min-height: 68px; display: grid; grid-template-columns: minmax(max-content, 1fr) minmax(0, 460px) minmax(0, 1fr); align-items: center; gap: 20px; }
   .brand { display: inline-flex; align-items: center; gap: 8px; font-size: calc(var(--astroscrap-font-size-base) * 1.125); text-decoration: none; }
   .brand img { width: 28px; height: 28px; object-fit: contain; }
+  .brand-icon-dark { display: none; }
+  :global(html[data-theme="dark"]) .brand-icon-light { display: none; }
+  :global(html[data-theme="dark"]) .brand-icon-dark { display: block; }
+  @media (prefers-color-scheme: dark) {
+    :global(html:not([data-theme])) .brand-icon-light { display: none; }
+    :global(html:not([data-theme])) .brand-icon-dark { display: block; }
+  }
   .brand strong { font-weight: 750; letter-spacing: -.035em; }
   .header-items { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--astroscrap-spacing-sm); min-width: 0; }
   .header-icon { display: grid; place-items: center; width: 36px; height: 36px; flex: none; text-decoration: none; }
+  .theme-toggle { padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer; }
   .header-icon :global(.icon) { width: 24px; height: 24px; }
   .brand-icon { width: 24px; height: 24px; }
   .header-text { font-size: var(--astroscrap-font-size-sm); overflow-wrap: anywhere; text-decoration: none; }

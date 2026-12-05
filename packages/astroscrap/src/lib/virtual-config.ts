@@ -50,6 +50,7 @@ export function renderVirtualConfig(
     title: options.title,
     icon: options.icon,
     hasPublicFavicon,
+    themeToggle: options.headerItems.some((item) => "themeToggle" in item),
     author: options.author,
     lang: options.lang,
     search: { placeholder: options.search.placeholder },

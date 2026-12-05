@@ -6,26 +6,26 @@
 }
 
 :where(:root) {
-  color-scheme: light;
-  --astroscrap-color-text: #252525;
-  --astroscrap-color-text-muted: #888;
-  --astroscrap-color-border: #e9e9e9;
-  --astroscrap-color-link: #3575b5;
-  --astroscrap-color-link-missing: #bd4545;
-  --astroscrap-color-surface: #f2f5f7;
-  --astroscrap-color-background: #fff;
-  --astroscrap-color-related-link-background: #e8f2fb;
-  --astroscrap-color-related-missing-background: #fbf0f0;
-  --astroscrap-color-alert-note-background: #f3f7fa;
-  --astroscrap-color-alert-note: #3977a8;
-  --astroscrap-color-alert-tip-background: #f1f8f3;
-  --astroscrap-color-alert-tip: #328256;
-  --astroscrap-color-alert-important-background: #f7f3fa;
-  --astroscrap-color-alert-important: #7955a9;
-  --astroscrap-color-alert-warning-background: #fbf8ef;
-  --astroscrap-color-alert-warning: #906312;
-  --astroscrap-color-alert-caution-background: #fbf3f3;
-  --astroscrap-color-alert-caution: #b5444a;
+  color-scheme: light dark;
+  --astroscrap-color-text: light-dark(#252525, #e6edf3);
+  --astroscrap-color-text-muted: light-dark(#888, #9ba8b5);
+  --astroscrap-color-border: light-dark(#e9e9e9, #343e48);
+  --astroscrap-color-link: light-dark(#3575b5, #80b9f3);
+  --astroscrap-color-link-missing: light-dark(#bd4545, #ff9b9b);
+  --astroscrap-color-surface: light-dark(#f2f5f7, #222a32);
+  --astroscrap-color-background: light-dark(#fff, #161b22);
+  --astroscrap-color-related-link-background: light-dark(#e8f2fb, #203347);
+  --astroscrap-color-related-missing-background: light-dark(#fbf0f0, #3a272c);
+  --astroscrap-color-alert-note-background: light-dark(#f3f7fa, #1e303e);
+  --astroscrap-color-alert-note: light-dark(#3977a8, #8dc3ef);
+  --astroscrap-color-alert-tip-background: light-dark(#f1f8f3, #20352b);
+  --astroscrap-color-alert-tip: light-dark(#328256, #86d4a8);
+  --astroscrap-color-alert-important-background: light-dark(#f7f3fa, #302840);
+  --astroscrap-color-alert-important: light-dark(#7955a9, #c6a8f2);
+  --astroscrap-color-alert-warning-background: light-dark(#fbf8ef, #382f20);
+  --astroscrap-color-alert-warning: light-dark(#906312, #f1c46e);
+  --astroscrap-color-alert-caution-background: light-dark(#fbf3f3, #3b292f);
+  --astroscrap-color-alert-caution: light-dark(#b5444a, #ffa1a6);
   --astroscrap-font-size-sm: 0.875rem;
   --astroscrap-font-size-base: 1rem;
   --astroscrap-font-size-lg: 1.125rem;
@@ -45,6 +45,18 @@
   background: var(--astroscrap-color-background);
   line-height: 1.8;
   -webkit-font-smoothing: antialiased;
+}
+
+:where(:root[data-theme="light"]) {
+  color-scheme: light;
+}
+:where(:root[data-theme="dark"]) {
+  color-scheme: dark;
+}
+
+:is(.astro-code, .shiki),
+:is(.astro-code, .shiki) span {
+  color: light-dark(var(--shiki-light, currentColor), var(--shiki-dark, currentColor));
 }
 
 *,

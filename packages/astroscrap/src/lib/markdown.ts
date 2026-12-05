@@ -19,7 +19,11 @@ export function markdownConfig(
   }
   const options = isUnifiedProcessor(processor) ? processor.options : undefined;
   return {
-    shikiConfig: { ...config.markdown.shikiConfig, theme: "github-light" },
+    shikiConfig: {
+      ...config.markdown.shikiConfig,
+      themes: { light: "github-light", dark: "github-dark" },
+      defaultColor: false,
+    },
     processor: unified({
       ...options,
       remarkPlugins: [
