@@ -10,7 +10,8 @@ test("renders Cosense links, previews and highlighted code directly", async () =
   );
   expect(result.html).toContain("<strong>bold</strong>");
   expect(result.html).toContain('href="/Other_Note/"');
-  expect(result.html).toContain('class="shiki github-light"');
+  expect(result.html).toContain("--shiki-light:");
+  expect(result.html).toContain("--shiki-dark:");
   expect(result.html).toContain("<pre><code>&lt;script&gt;</code></pre>");
   expect(result.noteTargets).toEqual(["Other Note"]);
   expect(result.notePreview).toEqual({

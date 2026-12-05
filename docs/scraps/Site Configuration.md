@@ -24,12 +24,13 @@ The component is rendered inside the home link, so it must not contain a link. S
 
 ## Header
 
-Use `header.items` to display icon links, text, and custom Astro components in order:
+Use `header.items` to display icon links, text, custom Astro components, and the theme switcher in order. The theme switcher is hidden by default, and the site follows the system color scheme when it is omitted:
 
 ```ts
 astroscrap({
   header: {
     items: [
+      { type: "themeToggle" },
       { type: "brand", brand: "siGithub", label: "GitHub", url: "https://github.com/example" },
       { type: "brand", brand: "siX", label: "X", url: "https://x.com/example" },
       { type: "icon", icon: "Mail", label: "Email", url: "mailto:hello@example.com" },
@@ -41,13 +42,13 @@ astroscrap({
 });
 ```
 
-| Property | Description                                         |
-| -------- | --------------------------------------------------- |
-| `type`   | Item type: `brand`, `icon`, `text`, or `component`. |
-| `brand`  | A Simple Icons export name. (optional)              |
-| `icon`   | A Lucide PascalCase name. (optional)                |
-| `label`  | An accessible name.                                 |
-| `url`    | Destination URL. (optional)                         |
+| Property | Description                                                        |
+| -------- | ------------------------------------------------------------------ |
+| `type`   | Item type: `brand`, `icon`, `text`, `component`, or `themeToggle`. |
+| `brand`  | A Simple Icons export name. (optional)                             |
+| `icon`   | A Lucide PascalCase name. (optional)                               |
+| `label`  | An accessible name.                                                |
+| `url`    | Destination URL. (optional)                                        |
 
 ## Footer
 

@@ -1,0 +1,11 @@
+---
+import site from 'virtual:scrap-config';
+---
+{site.themeToggle && <script is:inline>
+  try {
+    const theme = localStorage.getItem('astroscrap-theme');
+    if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+  } catch {
+    // System colors still work when browser storage is unavailable.
+  }
+</script>}

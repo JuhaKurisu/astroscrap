@@ -167,7 +167,7 @@ const visibilityNotice = visibility === 'unlisted'
   .prose :global(:is(pre, code)) { font-family: var(--astroscrap-font-family-mono); }
   .prose :global(pre), .prose :global(:not(pre) > code) { font-size: .92em; }
   .prose :global(pre code) { font-size: inherit; }
-  .prose :global(pre) { overflow: auto; padding: 18px 20px; border-radius: var(--astroscrap-border-radius); background: var(--astroscrap-color-surface) !important; line-height: 1.6; }
+  .prose :global(pre) { overflow: auto; padding: 18px 20px; border-radius: var(--astroscrap-border-radius); background: light-dark(#fff, #24292e); border: 1px solid var(--astroscrap-color-border); line-height: 1.6; }
   .prose :global(.cosense-text) { white-space: break-spaces; }
   .prose :global(.cosense-block) { margin: var(--astroscrap-spacing-md) 0; }
   .prose :global(.cosense-block figcaption) { font-size: var(--astroscrap-font-size-sm); overflow-wrap: anywhere; }

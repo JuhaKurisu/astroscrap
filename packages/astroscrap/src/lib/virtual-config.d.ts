@@ -3,6 +3,7 @@ declare module "virtual:scrap-config" {
   import type { IconNode } from "lucide";
 
   export type HeaderItem =
+    | { themeToggle: true }
     | { component: AstroComponentFactory }
     | { icon: IconNode; label: string; url: string }
     | { brand: string; label: string; url: string }
@@ -16,6 +17,7 @@ declare module "virtual:scrap-config" {
     title: string;
     icon?: string;
     hasPublicFavicon: boolean;
+    themeToggle: boolean;
     author: string;
     lang: string;
     search: { placeholder: string };

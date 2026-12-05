@@ -5,14 +5,16 @@ type LegacyHeaderItem =
   | { icon: keyof typeof icons; label: string; url: string }
   | { brand: keyof typeof brands; label: string; url: string }
   | { text: string; url?: string }
-  | { component: string | URL };
+  | { component: string | URL }
+  | { themeToggle: true };
 
 export type HeaderItem =
-  | LegacyHeaderItem
+  | Exclude<LegacyHeaderItem, { themeToggle: true }>
   | { type: "icon"; icon: keyof typeof icons; label: string; url: string }
   | { type: "brand"; brand: keyof typeof brands; label: string; url: string }
   | { type: "text"; text: string; url?: string }
-  | { type: "component"; component: string | URL };
+  | { type: "component"; component: string | URL }
+  | { type: "themeToggle" };
 
 export interface ScrapOptions {
   baseDir?: string;
@@ -148,6 +150,8 @@ export function resolveOptions(options: ScrapOptions = {}): ResolvedScrapOptions
       return item;
     }
     const { type, ...fields } = item;
+    if (type === "themeToggle" && Object.keys(fields).length === 0)
+      return { themeToggle: true } as const;
     if (!["icon", "brand", "text", "component"].includes(type) || !(type in fields)) {
       invalidHeaderItem();
     }

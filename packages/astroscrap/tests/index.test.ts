@@ -38,6 +38,7 @@ test("provides English defaults and a configurable search placeholder", () => {
       {
         title: "Astroscrap",
         hasPublicFavicon: false,
+        themeToggle: false,
         author: "",
         lang: "en",
         search: { placeholder: "Search notes..." },
@@ -49,6 +50,7 @@ test("provides English defaults and a configurable search placeholder", () => {
       {
         title: "My Notes",
         hasPublicFavicon: false,
+        themeToggle: false,
         author: "",
         lang: "ja",
         search: { placeholder: "Find a note" },
@@ -135,6 +137,7 @@ test("supports Lucide links, text, and custom components in header order", () =>
         },
         { type: "text", text: "About", url: "/about/" },
         { text: "Hello" },
+        { type: "themeToggle" },
         { type: "component", component: "./src/Badge.astro" },
       ],
     },
@@ -163,10 +166,13 @@ test("supports Lucide links, text, and custom components in header order", () =>
     }),
   );
   expect(source).not.toContain("lucide/dist/cjs");
-  expect(source).toContain('import HeaderItem4 from "/project/src/Badge.astro"');
+  expect(source).toContain('import HeaderItem5 from "/project/src/Badge.astro"');
   expect(source.indexOf('"label":"GitHub"')).toBeLessThan(source.indexOf('"text":"About"'));
   expect(source.indexOf('"text":"About"')).toBeLessThan(source.indexOf('"text":"Hello"'));
-  expect(source.indexOf('"text":"Hello"')).toBeLessThan(source.indexOf("component: HeaderItem4"));
+  expect(source.indexOf('"text":"Hello"')).toBeLessThan(source.indexOf('"themeToggle":true'));
+  expect(source.indexOf('"themeToggle":true')).toBeLessThan(
+    source.indexOf("component: HeaderItem5"),
+  );
 });
 
 test("rejects unknown icons and unsafe URLs", () => {
