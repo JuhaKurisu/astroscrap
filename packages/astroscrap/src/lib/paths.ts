@@ -1,7 +1,8 @@
 import { isAbsolute, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const noteSlug = (id: string) => id.replace(/ /g, "_");
+// Astro's [id] route requires the slug to fit in one path segment.
+export const noteSlug = (id: string) => id.replace(/ /g, "_").replace(/\//g, "-");
 
 /** Normalizes an Astro `base` value to either `/` or `/path/`. */
 export function normalizeBase(base: string): string {
