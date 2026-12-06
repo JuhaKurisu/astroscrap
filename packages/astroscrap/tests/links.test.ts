@@ -24,6 +24,18 @@ test("note URLs keep commas compatible with Astro routes", () => {
   expect(noteUrl("Hello, World!", "/astroscrap/")).toBe("/astroscrap/Hello,_World!/");
 });
 
+test("links to missing notes with slashes keep the title and use a single URL segment", async () => {
+  const renderer = await unified({
+    remarkPlugins: [[remarkNoteLinks, { root, noteSlug, noteUrl }]],
+  }).createRenderer({});
+  const { code, metadata } = await renderer.render("[[CI/CD]] [[CI CD]]");
+
+  expect(noteSlug("CI/CD")).toBe("CI-CD");
+  expect(code).toContain('<a href="/CI-CD/" class="missing-link">CI/CD</a>');
+  expect(code).toContain('<a href="/CI_CD/" class="missing-link">CI CD</a>');
+  expect(metadata.frontmatter.noteTargets).toEqual(["CI/CD", "CI CD"]);
+});
+
 test("internal links and images are prefixed with the base path", async () => {
   const base = "/astroscrap";
   const renderer = await unified({
